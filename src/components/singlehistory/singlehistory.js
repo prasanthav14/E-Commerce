@@ -1,236 +1,141 @@
 import React, { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
-import './singlehistory.css';
-import Loader from "../loader/loader.js";
-import axios from "axios";
+import { useNavigate, useParams } from 'react-router-dom';
+import axios from 'axios';
 import { userStore } from '../../zustand/store';
+import './singlehistory.css';
+
+const categories = ['PA System', 'Illuminary', 'Power System'];
 
 function Singlehistory() {
-    const { orderid } = useParams();              //-----> refer App.js
-
+    const { orderid } = useParams();
+    const navigate = useNavigate();
     const loginState = userStore(state => state.user.loginState);
-
-    const [isBookingLoaded, setIsBookingloaded] = useState(false);
-    const [bookingDetails, setBookingDetails] = useState("");
-
-    const CatogoryArr = ["PA System", "Illuminary", "Power System"]
+    const [bookingDetails, setBookingDetails] = useState(null);
+    const [loadState, setLoadState] = useState('loading');
 
     useEffect(() => {
+        let active = true;
+        setBookingDetails(null);
+        setLoadState('loading');
+        if (!loginState) return () => { active = false; };
 
-        const fetchBookingHistory = () => {
-            axios({
-                method: 'post',
-                url: `${process.env.REACT_APP_SERVER_URL}/purchasehistory/getsinglebookinghistory`,
-                data: { orderid: orderid },
-                responseType: 'json',
+        axios({
+            method: 'post',
+            url: `${process.env.REACT_APP_SERVER_URL}/purchasehistory/getsinglebookinghistory`,
+            data: { orderid },
+            withCredentials: true,
+            responseType: 'json'
+        })
+            .then(response => {
+                if (!active) return;
+                setBookingDetails(response.data[0] || null);
+                setLoadState(response.data.length ? 'loaded' : 'not-found');
             })
-                .then((resp) => {
-                    // if (resp.status === 200) {
-                        console.log("fetched booking history");
-                        setBookingDetails(...resp.data);
-                        setIsBookingloaded(true);
-                    // }
-                    // else {
-                    //     console.log("error api fetch @ booking history: ")
-                    //     console.log(resp.status + " : " + resp.statusText)
-                    //     setIsBookingloaded(true);
-                    // }
-                })
-                .catch(err => {
-                    console.log("error api fetch @ booking history: ")
-                    console.log(err)
-                    setIsBookingloaded(true);
-                })
-        }
+            .catch(error => {
+                if (!active) return;
+                console.error('Could not load booking details:', error);
+                setLoadState('error');
+            });
+        return () => { active = false; };
+    }, [loginState, orderid]);
 
-        if (loginState)
-            fetchBookingHistory();
-        else
-            setBookingDetails("");
-
-    }, [loginState]);
-
-    // console.log(bookingDetails)
+    const booking = bookingDetails && bookingDetails.bookingData.bookingItems;
+    const contact = bookingDetails && bookingDetails.bookingData.contactData;
 
     return (
-        <div className="container mt-2">
-            {loginState &&
-                <>
-
-                    {(!isBookingLoaded) ? <Loader /> :
-
-                        <div className="card bg-light p-2">
-
-                            {bookingDetails.status ?
-
-                                <div className="row singleInnerContainerDiv1">
-
-                                    <small className="bg-success text-light">{`OrderID: ${bookingDetails.razorpayOrderId},  Date: ${new Date(bookingDetails.date).toLocaleString()}`}</small>
-
-                                    <div className="col-lg-8 col-md-10 col-12 my-2">
-                                        <div className="row">
-                                            <strong>{bookingDetails.bookingData.bookingItems.eventName}</strong>
-                                            <h6>{`Date : ${bookingDetails.bookingData.bookingItems.eventDate}`}</h6>
-                                            <h6>{`Time : ${bookingDetails.bookingData.bookingItems.eventTime}`}</h6>
-                                            <h6>{`Type : ${bookingDetails.bookingData.bookingItems.onstage ? "On-stage Event" : bookingDetails.bookingData.bookingItems.openstage ? "Open-stage Event" : null}`}</h6>
-                                            <strong>Contact Address</strong>
-                                            <small>{`Name  : ${bookingDetails.bookingData.contactData.fName} ${bookingDetails.bookingData.contactData.lName}`}</small>
-                                            <small>{`Place : ${bookingDetails.bookingData.contactData.place}, ${bookingDetails.bookingData.contactData.district} dist.`}</small>
-                                            <small>{`Phone : ${bookingDetails.bookingData.contactData.phone}`}</small>
-                                            <small>{`Email : ${bookingDetails.bookingData.contactData.email}`}</small>
-                                            <strong>Billing Address</strong>
-                                            <small>{`Name  : ${bookingDetails.bookingData.contactData.billingfName} ${bookingDetails.bookingData.contactData.billinglName}`}</small>
-                                            <small>{`Place : ${bookingDetails.bookingData.contactData.billingplace}, ${bookingDetails.bookingData.contactData.billingdistrict} dist.`}</small>
-                                            <small>{`Phone : ${bookingDetails.bookingData.contactData.billingphone}`}</small>
-                                            <small>{`Email : ${bookingDetails.bookingData.contactData.billingemail}`}</small>
-                                        </div>
-
-                                        < strong >Requirements</strong>
-                                        {bookingDetails.pasystem && <p>{`PA Wattage: ${bookingDetails.pawattage}`}</p>}
-
-                                        {
-                                            CatogoryArr.map((cat, ind) => {
-                                                let filteredArr;
-                                                filteredArr = bookingDetails.bookingData.bookingItems.items.filter(e => (e.category === cat))
-                                                return (
-                                                    <div key={ind}>
-                                                        {
-                                                            (filteredArr.length > 0) && <>
-                                                                <h6>{cat}</h6>
-                                                                <table className='singleHistoryTableCls'>
-                                                                    <thead>
-                                                                        <tr>
-                                                                            <th className="singleRowCenter">Sl.No</th>
-                                                                            <th className="singleRowCenter">Item</th>
-                                                                            <th className="singleRowCenter">Qty</th>
-                                                                        </tr>
-                                                                    </thead>
-                                                                    {
-                                                                        filteredArr.map((item, index) => {
-                                                                            return (
-                                                                                <tbody key={index}>
-                                                                                    <tr >
-                                                                                        <td className="singleRowCenter">{index + 1}</td>
-                                                                                        <td className="singleRowCenter">{item.subCategory}</td>
-                                                                                        <td className="singleRowCenter">{item.qty}</td>
-                                                                                    </tr>
-                                                                                </tbody>
-                                                                            )
-                                                                        })}
+        <main className="booking-history-detail">
+            <header className="booking-history-hero">
+                <div className="container">
+                    <p className="booking-history-eyebrow">Your activity</p>
+                    <h1>Booking details.</h1>
+                    <p>Review your event, requirements and payment information.</p>
+                </div>
+            </header>
+            <div className="container booking-history-content">
+                <button type="button" className="booking-history-back" onClick={() => navigate('/history/booking')}><span aria-hidden="true">&larr;</span> Back to booking history</button>
+                {!loginState ?
+                    <section className="booking-history-message">
+                        <h2>Sign in to view your booking.</h2>
+                        <button type="button" className="booking-history-primary" onClick={() => navigate('/login')}>Sign in</button>
+                    </section>
+                    : loadState === 'loading' ? <p className="booking-history-message" role="status">Loading booking details...</p>
+                        : loadState === 'error' ? <p className="booking-history-message booking-history-error" role="alert">Could not load booking details. Please refresh the page and try again.</p>
+                            : loadState === 'not-found' ? <p className="booking-history-message" role="status">Booking not found or unavailable.</p>
+                                : bookingDetails && (
+                                    <div className="booking-history-layout">
+                                        <article className="booking-history-card">
+                                            <div className="booking-history-card-header">
+                                                <div>
+                                                    <p className="booking-history-eyebrow">Event booking</p>
+                                                    <h2>{booking.eventName}</h2>
+                                                    <p className="booking-history-order">{`Order ID: ${bookingDetails.status ? bookingDetails.razorpayOrderId : bookingDetails.order_id}`}</p>
+                                                    <p className="booking-history-order">{new Date(bookingDetails.date).toLocaleString()}</p>
+                                                </div>
+                                                <span className={`booking-history-badge ${bookingDetails.status ? 'is-paid' : 'is-failed'}`}>{bookingDetails.status ? 'Payment successful' : 'Payment failed'}</span>
+                                            </div>
+                                            <div className="booking-history-card-body">
+                                                <section className="booking-history-section">
+                                                    <h3>Event details</h3>
+                                                    <p>{`Date: ${booking.eventDate}`}</p>
+                                                    <p>{`Time: ${booking.eventTime}`}</p>
+                                                    <p>{`Type: ${booking.onstage ? 'On-stage Event' : booking.openstage ? 'Open-stage Event' : ''}`}</p>
+                                                </section>
+                                                <div className="booking-history-addresses">
+                                                    <section className="booking-history-section">
+                                                        <h3>Contact address</h3>
+                                                        <p>{`${contact.fName} ${contact.lName}`}</p>
+                                                        <p>{`${contact.place}, ${contact.district} dist.`}</p>
+                                                        <p>{contact.phone}</p>
+                                                        <p>{contact.email}</p>
+                                                    </section>
+                                                    <section className="booking-history-section">
+                                                        <h3>Billing address</h3>
+                                                        <p>{`${contact.billingfName} ${contact.billinglName}`}</p>
+                                                        <p>{`${contact.billingplace}, ${contact.billingdistrict} dist.`}</p>
+                                                        <p>{contact.billingphone}</p>
+                                                        <p>{contact.billingemail}</p>
+                                                    </section>
+                                                </div>
+                                                <section className="booking-history-section">
+                                                    <h3>Requirements</h3>
+                                                    {booking.pasystem && <p>{`PA Wattage: ${booking.pawattage}`}</p>}
+                                                    {categories.map(category => {
+                                                        const items = booking.items.filter(item => item.category === category);
+                                                        return items.length > 0 && (
+                                                            <div className="booking-history-category" key={category}>
+                                                                <h4>{category}</h4>
+                                                                <table className="booking-history-table">
+                                                                    <thead><tr><th>Item</th><th>Qty</th></tr></thead>
+                                                                    <tbody>{items.map((item, index) => <tr key={`${item.subCategory}-${index}`}><td>{item.subCategory}</td><td>{item.qty}</td></tr>)}</tbody>
                                                                 </table>
-                                                            </>
-                                                        }
-                                                    </div>
-                                                )
-                                            })
-                                        }
-
-                                        <div className='row'>
-                                            < strong >Comments</strong>
-                                            <h6>{bookingDetails.bookingData.bookingItems.comments}</h6>
-                                        </div>
-
-                                        <div className='row'>
-                                            < strong >Payment Details</strong>
-                                            <small className="text-primary">{`Type: ${bookingDetails.paymentType}`}</small>
-                                            <small className="text-success">{`Status: payment_success`}</small>
-                                            <small className="historyPriceTag">{`Paid Amount: Rs.${bookingDetails.amount}/-`}</small>
-                                            <small>{`Paymant Id: ${bookingDetails.razorpayPaymentId}`}</small>
-                                            <small>{`Signature: ${bookingDetails.razorpaySignature}`}</small>
-                                            {bookingDetails.paymentType === "Advance Payment" && <strong className="text-danger">{`To be paid: Rs.${bookingDetails.amount * 3}`} </strong>}
-                                        </div>
-
+                                                            </div>
+                                                        );
+                                                    })}
+                                                </section>
+                                                <section className="booking-history-section">
+                                                    <h3>Comments</h3>
+                                                    <p className="booking-history-comments">{booking.comments}</p>
+                                                </section>
+                                            </div>
+                                        </article>
+                                        <aside className="booking-history-payment" aria-label="Payment details">
+                                            <p className="booking-history-eyebrow">Your payment</p>
+                                            <h2>Payment details</h2>
+                                            <p className="booking-history-payment-type">{bookingDetails.paymentType}</p>
+                                            <span className="booking-history-label">{bookingDetails.status ? 'Amount paid' : 'Attempted amount'}</span>
+                                            <p className="booking-history-amount">{`Rs. ${bookingDetails.amount}/-`}</p>
+                                            {!bookingDetails.status && <div className="booking-history-failure"><p>{bookingDetails.reason}</p><p>{bookingDetails.description}</p></div>}
+                                            {bookingDetails.status && bookingDetails.paymentType === 'Advance Payment' && <p className="booking-history-due">{`To be paid: Rs. ${bookingDetails.amount * 3}/-`}</p>}
+                                            <dl className="booking-history-payment-ids">
+                                                <div><dt>Payment ID</dt><dd>{bookingDetails.razorpayPaymentId}</dd></div>
+                                                {bookingDetails.status && <div><dt>Signature</dt><dd>{bookingDetails.razorpaySignature}</dd></div>}
+                                            </dl>
+                                        </aside>
                                     </div>
-                                </div>
-
-                                :
-
-                                <div className="row singleInnerContainerDiv1">
-
-                                    <small className="bg-danger text-light">{`OrderID: ${bookingDetails.order_id},  Date: ${new Date(bookingDetails.date).toLocaleString()}`}</small>
-
-                                    <div className="col-lg-8 col-md-10 col-12 my-2">
-                                        <div className="row">
-                                            <strong>{bookingDetails.bookingData.bookingItems.eventName}</strong>
-                                            <h6>{`Date : ${bookingDetails.bookingData.bookingItems.eventDate}`}</h6>
-                                            <h6>{`Time : ${bookingDetails.bookingData.bookingItems.eventTime}`}</h6>
-                                            <h6>{`Type : ${bookingDetails.bookingData.bookingItems.onstage ? "On-stage Event" : bookingDetails.bookingData.bookingItems.openstage ? "Open-stage Event" : null}`}</h6>
-                                            <strong>Contact Address</strong>
-                                            <small>{`Name  : ${bookingDetails.bookingData.contactData.fName} ${bookingDetails.bookingData.contactData.lName}`}</small>
-                                            <small>{`Place : ${bookingDetails.bookingData.contactData.place}, ${bookingDetails.bookingData.contactData.district} dist.`}</small>
-                                            <small>{`Phone : ${bookingDetails.bookingData.contactData.phone}`}</small>
-                                            <small>{`Email : ${bookingDetails.bookingData.contactData.email}`}</small>
-                                            <strong>Billing Address</strong>
-                                            <small>{`Name  : ${bookingDetails.bookingData.contactData.billingfName} ${bookingDetails.bookingData.contactData.billinglName}`}</small>
-                                            <small>{`Place : ${bookingDetails.bookingData.contactData.billingplace}, ${bookingDetails.bookingData.contactData.billingdistrict} dist.`}</small>
-                                            <small>{`Phone : ${bookingDetails.bookingData.contactData.billingphone}`}</small>
-                                            <small>{`Email : ${bookingDetails.bookingData.contactData.billingemail}`}</small>
-                                        </div>
-
-                                        <p>< strong >Requirements</strong></p>
-                                        {bookingDetails.pasystem && <small>{`PA Wattage: ${bookingDetails.pawattage}`}</small>}
-
-                                        {
-                                            CatogoryArr.map((cat, inde) => {
-                                                let filteredArr;
-                                                filteredArr = bookingDetails.bookingData.bookingItems.items.filter(e => (e.category === cat))
-                                                return (
-                                                    <div key={inde}>
-                                                        {
-                                                            (filteredArr.length > 0) && <>
-                                                                <h6>{cat}</h6>
-                                                                <table className='singleHistoryTableCls'>
-                                                                    <thead>
-                                                                        <tr>
-                                                                            <th className="singleRowCenter">Sl.No</th>
-                                                                            <th className="singleRowCenter">Item</th>
-                                                                            <th className="singleRowCenter">Qty</th>
-                                                                        </tr>
-                                                                    </thead>
-                                                                    {
-                                                                        filteredArr.map((item, index) => {
-                                                                            return (
-                                                                                <tbody key={index}>
-                                                                                    <tr >
-                                                                                        <td className="singleRowCenter">{index + 1}</td>
-                                                                                        <td className="singleRowCenter">{item.subCategory}</td>
-                                                                                        <td className="singleRowCenter">{item.qty}</td>
-                                                                                    </tr>
-                                                                                </tbody>
-                                                                            )
-                                                                        })}
-                                                                </table>
-                                                            </>
-                                                        }
-                                                    </div>
-                                                )
-                                            })
-                                        }
-
-                                        <div className='row'>
-                                            < strong >Comments</strong>
-                                            <h6>{bookingDetails.bookingData.bookingItems.comments}</h6>
-                                        </div>
-
-                                        <div className='row'>
-                                            < strong >Payment Details</strong>
-                                            <small className="text-primary">{`Type: ${bookingDetails.paymentType}`}</small>
-                                            <small className="text-danger">{`Status: ${bookingDetails.reason}`}</small>
-                                            <small>{`Status: ${bookingDetails.description}`}</small>
-                                            <small className="historyPriceTag">{`Amount: Rs.${bookingDetails.amount}/-`}</small>
-                                            <small>{`Paymant Id: ${bookingDetails.razorpayPaymentId}`}</small>
-                                            {bookingDetails.paymentType === "Advance Payment" && <strong className="text-danger">{`To be paid: Rs.${bookingDetails.amount * 3}`} </strong>}
-                                        </div>
-
-                                    </div>
-                                </div>
-                            }
-                        </div>
-                    }
-                </>
-            }
-        </div>
-    )
+                                )}
+            </div>
+        </main>
+    );
 }
 
-export default Singlehistory
+export default Singlehistory;

@@ -1,57 +1,24 @@
 import React from 'react';
-import './bookinginfo.css';
-import { useNavigate } from "react-router-dom";
-// import axios from 'axios';
-
+import { useNavigate } from 'react-router-dom';
 
 function BookingInfo() {
-
-    const Navigate = useNavigate();
-
-    function HandleClick() {
-        Navigate("/booking");
-    }
+    const navigate = useNavigate();
 
     return (
-
-        <section>
-            <div id="rental" className="mt-2">
-                <div className="bg-dark text-center">
-                    <h1 className="text-light">Booking Services</h1>
-                </div>
-            </div>
-
-            <div className='container'>
-                <div className="card bg-light text-dark row">
-                    {/* <div className="card text-dark"> */}
-                        <img className="bookingInfoImg" src={`${process.env.PUBLIC_URL}/img/booking_cover.jpg`} alt="Website Cover" />
-
-                    <div className="card-img-overlay">
-                        <div className="col-lg-8 col-md-8">
-                            <div className="card bookinginfoCard">
-                                <div className="card-body">
-                                    <h2 className="card-title">Pre-Booking</h2>
-                                    <p className="card-text">Online booking for our services are available now. Hurry...</p>
-                                    <button onClick={HandleClick} className="ms-auto btn btn-sm btn-primary">Book Now</button>
-                                </div>
-                            </div>
-                        </div>
+        <section className="home-booking" id="rental">
+            <div className="container">
+                <div className="home-booking-panel">
+                    <div className="home-booking-copy">
+                        <p className="home-eyebrow">Your event, made easier</p>
+                        <h2>Let’s bring your event to life.</h2>
+                        <p>Tell us what you need and start planning sound, lighting and power for your occasion.</p>
+                        <button type="button" className="home-button home-button-primary" onClick={() => navigate('/booking')}>Start a booking <span aria-hidden="true">→</span></button>
                     </div>
-
-                </div>
-            </div>
-
-            {/* <div className="row ps-5 pe-5 pt-2">
-                <div className="card mx-auto">
-                    <img src="img\booking_cover.png" alt="PA System" className="paImg" />
-                    <div className="card-body">
-                        <h5 className="card-title text-center">Pre-Booking</h5>
-                        <p className="card-text text-center">Online booking for our services are available now. Hurry...</p>
-                        <button onClick={HandleClick} className="btn btn-primary ms-5">Book</button>
+                    <div className="home-booking-visual">
+                        <img src={`${process.env.PUBLIC_URL}/img/booking_cover.jpg`} alt="" loading="lazy" />
                     </div>
                 </div>
-            </div> */}
-
+            </div>
         </section>
     );
 }

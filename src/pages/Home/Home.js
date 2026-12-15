@@ -7,21 +7,24 @@ import Head from '../../components/head/head'
 import Footer from '../../components/footer/footer'
 import RentalInfo from '../../components/rentalinfo/rentalinfo';
 import BookingInfo from '../../components/bookinginfo/bookinginfo';
+import './Home.css';
 
 function Home() {
   return (
-    <>
+    <div className="home-screen">
      {/* <React.StrictMode> */}
       <Head />
       {/* <Carousal /> */}
-      <Welcome/>
-      <BookingInfo/>
-      <RentalInfo/>
-      <Gallery/>
-      <Contact/>
+      <main>
+        <Welcome/>
+        <RentalInfo/>
+        <BookingInfo/>
+        <Gallery/>
+        <Contact/>
+      </main>
       <Footer/>
      {/* </React.StrictMode> */}
-    </>
+    </div>
   );
 }
 

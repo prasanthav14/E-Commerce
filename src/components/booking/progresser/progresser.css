@@ -1,14 +1,15 @@
-.bookingNavCls{
-    display: inline-flex;
-    width: 100%;
-}
-.goBackCls{
-    width: max-content;
-    margin-top: auto;
-    margin-bottom: auto;
-}
-.bookingTextCls{
-    margin: auto;
-    position: relative;
-    text-align: center;
+.booking-hero { background: #17252d; color: #fff; padding: 4.5rem 0; }
+.booking-eyebrow { color: #a52e38; font-size: .73rem; font-weight: 700; letter-spacing: .14em; margin: 0 0 .75rem; text-transform: uppercase; }
+.booking-hero .booking-eyebrow { color: #f0a3a2; }
+.booking-hero h1 { font-size: clamp(2.4rem, 4vw, 4rem); font-weight: 700; letter-spacing: -.05em; }
+.booking-hero .container > p:last-child { color: #c7d0d1; font-size: 1.05rem; margin-bottom: 0; }
+.booking-progress-wrap { padding-top: 2rem; }
+.booking-progress { background: #fff; border: 1px solid #e8e7e4; border-radius: .9rem; padding: 1.5rem; }
+.booking-progress .MuiStepIcon-root.Mui-active, .booking-progress .MuiStepIcon-root.Mui-completed { color: #bb303b; }
+.booking-progress .MuiStepLabel-label { font-family: inherit; }
+.booking-back { background: none; border: 0; color: #a32330; font-size: .9rem; font-weight: 700; margin-bottom: 1.25rem; padding: 0; }
+@media (max-width: 575px) {
+    .booking-hero { padding: 3rem 0; }
+    .booking-progress { padding: 1.25rem .5rem; }
+    .booking-progress .booking-eyebrow, .booking-progress .booking-back { margin-left: .75rem; }
 }

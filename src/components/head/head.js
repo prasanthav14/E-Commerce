@@ -1,176 +1,120 @@
-import React from 'react';
-import './head.css';
-// import SearchIcon from '@mui/icons-material/Search';
-
-import { useNavigate } from "react-router-dom";
-
+import React, { useEffect, useRef, useState } from 'react';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import Badge from '@mui/material/Badge';
 import { styled } from '@mui/material/styles';
 import IconButton from '@mui/material/IconButton';
 import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
 import Avatar from '@mui/material/Avatar';
 import HistoryIcon from '@mui/icons-material/History';
-
-import cartCountStore from '../../zustand/store';
-import { userStore } from '../../zustand/store';
 import axios from 'axios';
-
 import { toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
+import cartCountStore, { userStore } from '../../zustand/store';
+import './head.css';
 
+const StyledBadge = styled(Badge)(({ theme }) => ({
+    '& .MuiBadge-badge': {
+        right: -3,
+        top: 13,
+        border: `2px solid ${theme.palette.background.paper}`,
+        padding: '0 4px',
+    },
+}));
 
 function Head() {
-
-    const Navigate = useNavigate();
-
+    const navigate = useNavigate();
+    const location = useLocation();
     const userData = userStore(state => state.user.data);
     const loginState = userStore(state => state.user.loginState);
     const logOutUser = userStore(state => state.logOutUser);
+    const count = cartCountStore(state => state.countVar);
+    const [menuOpen, setMenuOpen] = useState(false);
+    const [servicesOpen, setServicesOpen] = useState(false);
+    const servicesRef = useRef(null);
+    const servicesButtonRef = useRef(null);
+    const servicesActive = ['/booking', '/rent', '/availability/', '/singlepost/']
+        .some(path => location.pathname === path || location.pathname.startsWith(path.endsWith('/') ? path : `${path}/`));
 
-    const logInUser = userStore(state => state.logInUser);
+    useEffect(() => {
+        setMenuOpen(false);
+        setServicesOpen(false);
+    }, [location.pathname]);
 
-    const count = cartCountStore(state => state.countVar)
-
-    const StyledBadge = styled(Badge)(({ theme }) => ({
-        '& .MuiBadge-badge': {
-            right: -3,
-            top: 13,
-            border: `2px solid ${theme.palette.background.paper}`,
-            padding: '0 4px',
-        },
-    }));
-
-    function handleLogin() {
-        Navigate("/login")
-    }
-
-    const fetchUser = async () => {
-        console.log("clicked");
-
-        try {
-            const resp = await axios.get(`${process.env.REACT_APP_SERVER_URL}/auth/success`);
-            console.log("then");
-            // if (resp.status === 200) {
-            console.log(resp);
-            logInUser(true, resp.data);
-            // console.log(resp.data)
-            toast.success(`${resp.data.fName} logged-in`);
-        } catch (err) {
-            console.log("catch");
-            console.log("error api fetch: ")
-            console.log(err)
-            // logOutUser();
+    useEffect(() => {
+        if (!servicesOpen) return;
+        function handlePointerDown(event) {
+            if (servicesRef.current && !servicesRef.current.contains(event.target)) setServicesOpen(false);
         }
-    }
-
-
-    //     axios({
-    //         method: 'get',
-    //         url: `${process.env.REACT_APP_SERVER_URL}/auth/success`,
-    //         withCredentials: true,
-    //         responseType: 'json',
-    //     })
-    //         .then((resp) => {
-    //             console.log("then");
-    //             // if (resp.status === 200) {
-    //             console.log(resp);
-    //             logInUser(true, resp.data);
-    //             // console.log(resp.data)
-    //             toast.success(`${resp.data.fName} logged-in`);
-    //             // }
-    //         })
-    //         .catch(err => {
-    //             console.log("catch");
-    //             console.log("error api fetch: ")
-    //             console.log(err)
-    //             logOutUser();
-    //         })
-    // }
-
+        function handleKeyDown(event) {
+            if (event.key === 'Escape') {
+                setServicesOpen(false);
+                servicesButtonRef.current.focus();
+            }
+        }
+        document.addEventListener('pointerdown', handlePointerDown);
+        document.addEventListener('keydown', handleKeyDown);
+        return () => {
+            document.removeEventListener('pointerdown', handlePointerDown);
+            document.removeEventListener('keydown', handleKeyDown);
+        };
+    }, [servicesOpen]);
 
     function handleLogout() {
         axios({
             url: `${process.env.REACT_APP_SERVER_URL}/auth/logout`,
-            method: "post",
-            responseType: "json"
+            method: 'post',
+            withCredentials: true,
+            responseType: 'json'
         })
-            .then((resp) => {
-                // if (resp.status === 200) {
-                // console.log(resp.data);
+            .then(() => {
                 logOutUser();
                 localStorage.clear();
-                // console.log("logged out");
-                toast.error(`User logged-out`, {
-                    onClose: () => {
-                        Navigate("/");
-                    }
-                });
-                // }
+                toast.error('User logged-out', { onClose: () => navigate('/') });
             })
-            .catch(err => {
-                console.log("failed to log out");
-                console.log(err)
-                toast.error(`Error log-out`);
-            })
-    }
-
-
-    const viewHistory = () => {
-        Navigate("/history/purchase")
+            .catch(error => {
+                console.error('Failed to log out:', error);
+                toast.error('Error log-out');
+            });
     }
 
     return (
-
-        <nav className="navbar navbar-expand-lg navbar-light bg-light px-3">
-            <div className="container">
-                <img className='headImg' onClick={fetchUser
-                    // () => { Navigate("/") }
-                } src={`${process.env.PUBLIC_URL}/img/avlogoed.png`} alt="AV Sounds Logo" />
-                <button className="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarScroll" aria-controls="navbarScroll" aria-expanded="false" aria-label="Toggle navigation">
-                    <span className="navbar-toggler-icon"></span>
+        <header className="site-header">
+            <nav className="container site-header-inner" aria-label="Main navigation">
+                <Link to="/" className="site-logo" aria-label="AV Event Solutions home">
+                    <img src={`${process.env.PUBLIC_URL}/img/avlogoed.png`} alt="" />
+                </Link>
+                <button type="button" className="site-menu-toggle" aria-label="Toggle navigation" aria-controls="site-navigation" aria-expanded={menuOpen} onClick={() => setMenuOpen(open => !open)}>
+                    <span></span><span></span><span></span>
                 </button>
-                <div className="collapse navbar-collapse" id="navbarScroll">
-                    <ul className="navbar-nav me-auto my-auto">
-                        <li className="nav-item">
-                            <h6 onClick={() => { Navigate("/"); }} className="nav-link active ptrCls" aria-current="page">Home</h6>
+                <div id="site-navigation" className={`site-header-panel${menuOpen ? ' is-open' : ''}`}>
+                    <ul className="site-nav-links">
+                        <li><NavLink to="/" end className={({ isActive }) => `site-nav-link${isActive ? ' is-active' : ''}`} onClick={() => setMenuOpen(false)}>Home</NavLink></li>
+                        <li className="site-services" ref={servicesRef}>
+                            <button ref={servicesButtonRef} type="button" className={`site-nav-link site-services-toggle${servicesActive ? ' is-active' : ''}`} aria-expanded={servicesOpen} aria-controls="site-services-menu" onClick={() => setServicesOpen(open => !open)}>
+                                Services <span aria-hidden="true" className="site-chevron"></span>
+                            </button>
+                            {servicesOpen && <ul id="site-services-menu" className="site-services-menu">
+                                <li><Link to="/booking" onClick={() => { setServicesOpen(false); setMenuOpen(false); }}>Program Booking</Link></li>
+                                <li><Link to="/rent" onClick={() => { setServicesOpen(false); setMenuOpen(false); }}>Rental Services</Link></li>
+                            </ul>}
                         </li>
-                        <li className="nav-item dropdown">
-                            <h6 className="nav-link dropdown-toggle" id="navbarDropdown" role="button"
-                                data-bs-toggle="dropdown" aria-expanded="false">Services</h6>
-                            <ul className="dropdown-menu" aria-labelledby="navbarDropdown">
-                                <li><small onClick={() => { Navigate("/booking") }} className="dropdown-item py-0 ptrCls">Program Booking</small></li>
-                                <li>
-                                    <hr className="py-0"></hr>
-                                </li>
-                                <li><small onClick={() => { Navigate("/rent") }} className="dropdown-item py-0 ptrCls">Rental Services</small></li>
-                            </ul>
-                        </li>
-                        <li className="nav-item">
-                            <h6 onClick={() => { Navigate("/aboutus") }} className="nav-link ptrCls">About Us</h6>
-                        </li>
-                        {(loginState && (userData.isAdmin)) && <li className="nav-item">
-                            <h6 onClick={() => { Navigate("/admin") }} className="nav-link ptrCls">Admin</h6>
-                        </li>}
+                        <li><NavLink to="/aboutus" className={({ isActive }) => `site-nav-link${isActive ? ' is-active' : ''}`} onClick={() => setMenuOpen(false)}>About Us</NavLink></li>
+                        {loginState && userData.isAdmin && <li><NavLink to="/admin" className={({ isActive }) => `site-nav-link${isActive ? ' is-active' : ''}`} onClick={() => setMenuOpen(false)}>Admin</NavLink></li>}
                     </ul>
-                    <div className="d-flex flex-row bd-highlight">
-                        {/* <SearchIcon fontSize="large" className="me-2 mx-auto my-auto" /> */}
-                        <IconButton onClick={() => { Navigate("/cart") }} className="me-4 mx-auto my-auto" aria-label="cart">
-                            <StyledBadge badgeContent={count} invisible={count > 0 ? false : true} color="success">
-                                <ShoppingCartIcon fontSize="large" />
-                            </StyledBadge>
+                    <div className="site-header-actions">
+                        <IconButton component={Link} to="/cart" aria-label="cart" className="site-icon-button" onClick={() => setMenuOpen(false)}>
+                            <StyledBadge badgeContent={count} invisible={count <= 0} color="success"><ShoppingCartIcon /></StyledBadge>
                         </IconButton>
-                        {loginState && <HistoryIcon className="me-4 mx-auto my-auto" onClick={viewHistory} fontSize="large" />}
-                        <Avatar alt={userData.fName} className="mx-auto my-auto" src={userData.imgUrl} fontSize="small" />
-
-                        <div className="my-auto">
-                            {loginState ? <button onClick={handleLogout} className="btn btn-sm ms-3 btn-outline-danger">{"Logout"}</button>
-                                : <button onClick={handleLogin} className="btn btn-sm ms-3 btn-outline-dark">Sign-up/Login</button>}
-                        </div>
+                        {loginState && <IconButton component={Link} to="/history/purchase" aria-label="Purchase history" className="site-icon-button" onClick={() => setMenuOpen(false)}><HistoryIcon /></IconButton>}
+                        {loginState && <Avatar alt={userData.fName} src={userData.imgUrl} className="site-avatar" />}
+                        {loginState
+                            ? <button type="button" onClick={handleLogout} className="site-account-button">Logout</button>
+                            : <Link to="/login" className="site-account-button" onClick={() => setMenuOpen(false)}>Sign in</Link>}
                     </div>
                 </div>
-            </div>
-        </nav>
+            </nav>
+        </header>
     );
 }
 
-export default Head
+export default Head;

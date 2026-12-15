@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import './userdata.css';
 
 import Loader from "../../loader/loader.js";
-import { adminStore } from '../../../zustand/store';
 
 import { useNavigate } from 'react-router-dom';
 import axios from "axios"
@@ -13,12 +12,15 @@ function UserData() {
 
     const [allUsers, setAllUsers] = useState([]);
     const [isUsersLoaded, setIsUsersLoaded] = useState(false);
+    const [usersError, setUsersError] = useState(false);
 
     const [isPurchaseLoaded, setIsPurchaseloaded] = useState(false);
     const [isPurchaseHistoryEmpty, setIsPurchaseHistoryEmpty] = useState(false);
 
     const [isBookingLoaded, setIsBookingloaded] = useState(false);
     const [isBookingHistoryEmpty, setIsBookingHistoryEmpty] = useState(false);
+    const [purchaseError, setPurchaseError] = useState(false);
+    const [bookingError, setBookingError] = useState(false);
 
     const [isPurchaseItemsLoaded, setIsPurchaseItemsLoaded] = useState(false);
 
@@ -28,8 +30,6 @@ function UserData() {
     const [purchaseItems, setPurchaseItems] = useState([]);
 
     const [bookingDetails, setBookingDetails] = useState([]);
-
-    const adminGlobalState = adminStore(state => state.adminGlobalState);
 
     const [entrySelect, setEntrySelect] = useState("date");
     const [entry, setEntry] = useState("");
@@ -78,7 +78,8 @@ function UserData() {
             .catch(err => {
                 console.log("error api fetch: ");
                 console.log(err);
-                setIsUsersLoaded(false)
+                setUsersError(true);
+                setIsUsersLoaded(true);
             })
 
     }, [])
@@ -88,11 +89,20 @@ function UserData() {
         event.preventDefault();
         setHideSubmit(true);
         setTimeout(() => { setHideSubmit(false) }, 1000);
+        setIsPurchaseloaded(false);
+        setIsBookingloaded(false);
+        setPurchaseError(false);
+        setBookingError(false);
+        setPurchaseData([]);
+        setBookingDetails([]);
+        setPurchaseItems([]);
+        setIsPurchaseItemsLoaded(false);
 
         axios({
             method: 'post',
             url: `${process.env.REACT_APP_SERVER_URL}/purchasehistory/gethistory`,
             data: { entrySelect: entrySelect, entry: entry },
+            withCredentials: true,
             responseType: 'json',
         })
             .then((resp) => {
@@ -111,6 +121,7 @@ function UserData() {
             .catch(err => {
                 console.log("error api fetch @ purchase history: ");
                 console.log(err);
+                setPurchaseError(true);
                 setIsPurchaseloaded(true); //cm
             })
 
@@ -119,6 +130,7 @@ function UserData() {
             method: 'post',
             url: `${process.env.REACT_APP_SERVER_URL}/purchasehistory/getbookinghistory`,
             data: { entrySelect: entrySelect, entry: entry },
+            withCredentials: true,
             responseType: 'json',
         })
             .then((resp) => {
@@ -137,6 +149,7 @@ function UserData() {
             .catch(err => {
                 console.log("error api fetch @ booking history: ")
                 console.log(err);
+                setBookingError(true);
                 setIsBookingloaded(true);
             })
 
@@ -241,50 +254,50 @@ function UserData() {
     return (
         <>
             <div className="container">
-                {(isUsersLoaded) &&
-                    <div className="row bg-light py-4 px-1">
+                {!isUsersLoaded ? <p className="admin-card" role="status">Loading users...</p> :
+                usersError ? <p className="alert alert-danger" role="alert">Could not load users. Please reload the page.</p> :
+                    <div className="row admin-card bg-light py-4 px-1">
 
                         <div className="row my-1 text-left">
                             {/* <h2 >{ selector.addItem === true ? "Add Item" : selector.userData === true ? "User Data" : selector.addAdmin === true ? "Add Admin" : null }</h2> */}
-                            <h2>{adminGlobalState}</h2>
+                            <h2>Users &amp; orders</h2>
                             <hr />
                         </div>
 
-                        <div className="col-lg-6 col-md-8 col-12 my-1 adminInnerContainer1">
+                        <div className="col-lg-10 col-12 my-1 adminInnerContainer1">
                             <div className="row">
-                                <h3>Users List</h3>
+                                <h3>Users</h3>
                             </div>
 
-                            <table className='allUsersTableCls'>
+                            {allUsers.length === 0 ? <p className="admin-empty">No users found.</p> :
+                            <div className="admin-table-wrap" role="region" aria-label="Users table" tabIndex={0}><table className="admin-table">
                                 <thead>
                                     <tr>
-                                        <th className="allUsersRowCenter">Sl.No</th>
-                                        <th className="allUsersRowCenter">F Name</th>
-                                        <th className="allUsersRowCenter">L Name</th>
-                                        <th className="allUsersRowCenter">Email</th>
-                                        <th className="allUsersRowCenter">Adm</th>
+                                        <th>No.</th>
+                                        <th>First name</th>
+                                        <th>Last name</th>
+                                        <th>Email</th>
+                                        <th>Admin</th>
                                     </tr>
                                 </thead>
                                 {
-                                    allUsers.map((user, index) => {
+                                    <tbody>{allUsers.map((user, index) => {
                                         return (
-                                            <tbody key={index}>
-                                                <tr>
-                                                    <td className="allUsersRowCenter"><small>{index + 1}</small></td>
-                                                    <td className="allUsersRowCenter"><small>{user.fName}</small></td>
-                                                    <td className="allUsersRowCenter"><small>{user.lName}</small></td>
-                                                    <td className="allUsersRowCenter"><small>{user.email}</small></td>
-                                                    <td className="allUsersRowCenter"><small>{user.isAdmin?"T":"F"}</small></td>
+                                                <tr key={user._id || index}>
+                                                    <td>{index + 1}</td>
+                                                    <td>{user.fName}</td>
+                                                    <td>{user.lName}</td>
+                                                    <td>{user.email}</td>
+                                                    <td>{user.isAdmin ? "Yes" : "No"}</td>
                                                 </tr>
-                                            </tbody>
                                         )
-                                    })
+                                    })}</tbody>
                                 }
-                            </table>
+                            </table></div>}
                         </div>
 
                         <div className="row mt-2">
-                            <h3>Purchase/Booking Data</h3>
+                            <h3>Purchase and booking history</h3>
                         </div>
 
                         <form onSubmit={handleSubmit} method="POST">
@@ -302,7 +315,7 @@ function UserData() {
                                 </div>
                             </div>
 
-                            <button disabled={hideSubmit} className="btn btn-sm btn-primary my-2" type="submit" id="button-addon2">Submit</button>
+                            <button disabled={hideSubmit} className="btn btn-primary my-2" type="submit" id="button-addon2">Search history</button>
 
                         </form>
 
@@ -314,10 +327,10 @@ function UserData() {
                                         <section>
                                             {!isPurchaseLoaded ? <Loader /> :
                                                 <>
-                                                    {isPurchaseHistoryEmpty ?
+                                                    {purchaseError ? <p className="alert alert-danger" role="alert">Could not load purchase history.</p> : isPurchaseHistoryEmpty ?
 
                                                         <div className="userHistoryEmptyCart">
-                                                            <h1>No purchase data!</h1>
+                                                            <p>No purchase history found.</p>
                                                         </div>
 
                                                         :
@@ -436,9 +449,9 @@ function UserData() {
                                             {!isBookingLoaded ? <Loader /> :
 
                                                 <section>
-                                                    {isBookingHistoryEmpty ?
+                                                    {bookingError ? <p className="alert alert-danger" role="alert">Could not load booking history.</p> : isBookingHistoryEmpty ?
                                                         <div className="userHistoryEmptyCart">
-                                                            <h1>No booking data!</h1>
+                                                            <p>No booking history found.</p>
                                                         </div>
 
                                                         :

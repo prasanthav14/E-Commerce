@@ -1,10 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import "./progresser.css"
 import Box from '@mui/material/Box';
 import Stepper from '@mui/material/Stepper';
 import Step from '@mui/material/Step';
 import StepLabel from '@mui/material/StepLabel';
-import ArrowCircleLeftIcon from '@mui/icons-material/ArrowCircleLeft';
 
 import { bookingStore } from '../../../zustand/store';
 
@@ -19,16 +18,7 @@ function Progresser() {
   const bookingGlobalState = bookingStore(state => state.bookingGlobalState);
   const setGlobalState = bookingStore(state => state.setGlobalState);
 
-  const [step, setStep] = useState(0);
-
-  useEffect(() => {
-    if (bookingGlobalState === "personal")
-      setStep(0);
-    else if (bookingGlobalState === "required")
-      setStep(1);
-    else if (bookingGlobalState === "payment")
-      setStep(2);
-  }, [bookingGlobalState])
+  const step = bookingGlobalState === "payment" ? 2 : bookingGlobalState === "required" ? 1 : 0;
 
   const goBack = () => {
     const proceed = window.confirm("Warning: your current entries will be lost")
@@ -43,17 +33,22 @@ function Progresser() {
 
   return (
     <>
-      <div className="my-2 bookingNavCls bg-dark text-light">
-          {(bookingGlobalState === "required" || bookingGlobalState === "payment") && <div className="goBackCls" onClick={goBack}><ArrowCircleLeftIcon fontSize= "large"/></div>}
-          <h1 className="bookingTextCls">Program Booking</h1>
-      </div>
-
-      <div className="my-2">
-        <div className="bg-light p-2 text-center">
+      <header className="booking-hero">
+        <div className="container">
+          <p className="booking-eyebrow">Plan your event</p>
+          <h1>Program booking.</h1>
+          <p>Tell us what you need and bring your event to life.</p>
+        </div>
+      </header>
+      <div className="container booking-progress-wrap">
+        <div className="booking-progress">
+          {(bookingGlobalState === "required" || bookingGlobalState === "payment") &&
+            <button type="button" className="booking-back" onClick={goBack}><span aria-hidden="true">&larr;</span> Previous step</button>}
+          <p className="booking-eyebrow">{`Step ${step + 1} of ${steps.length}`}</p>
           <Box sx={{ width: '100%' }}>
             <Stepper activeStep={step} alternativeLabel>
               {steps.map((label, index) => (
-                <Step key={index}>
+                <Step key={label}>
                   <StepLabel>{label}</StepLabel>
                 </Step>
               ))}

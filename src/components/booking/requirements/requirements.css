@@ -1,15 +1,22 @@
-.tableCls{
-    width:100%;
-    border-style: solid;
-    border-width: 1px;
-    border-radius: 1%;
-}
-.setWidth{
-    width: 3rem;
-    height: fit-content;
-    margin: auto;
-}
-.setWidthDiv{
-     width: auto;
-     height: fit-content;
+.event-booking .booking-table-scroll { overflow-x: auto; }
+.event-booking .tableCls { border-collapse: collapse; min-width: 430px; width: 100%; }
+.event-booking .tableCls th, .event-booking .tableCls td { border-bottom: 1px solid #e8e7e4; padding: .8rem; text-align: left; }
+.event-booking .tableCls th { background: #f5f4f1; color: #53606a; font-size: .8rem; }
+.event-booking .setWidth { border: 1px solid #d5d9d9; border-radius: .4rem; max-width: 100%; padding: .4rem; width: 5rem; }
+.event-booking .booking-mobile-label { display: none; }
+.event-booking .booking-estimate { color: #17212b; font-size: 1.65rem; font-weight: 700; margin: .25rem 0 1.5rem; }
+@media (max-width: 575px) {
+    .event-booking .booking-table-scroll { overflow: visible; }
+    .event-booking .tableCls { display: block; min-width: 0; }
+    .event-booking .tableCls thead { clip: rect(0, 0, 0, 0); clip-path: inset(50%); height: 1px; overflow: hidden; position: absolute; white-space: nowrap; width: 1px; }
+    .event-booking .tableCls tbody { display: block; }
+    .event-booking .tableCls tr { align-items: center; border: 1px solid #e8e7e4; border-radius: .65rem; display: grid; gap: .25rem .75rem; grid-template-columns: minmax(0, 1fr) 5rem; margin-bottom: .65rem; padding: .85rem; }
+    .event-booking .tableCls td { border: 0; min-width: 0; padding: 0; }
+    .event-booking .tableCls .booking-equipment-index { display: none; }
+    .event-booking .booking-equipment-name { font-weight: 700; grid-column: 1; overflow-wrap: anywhere; }
+    .event-booking .booking-equipment-price { color: #68717b; font-size: .85rem; grid-column: 1; overflow-wrap: anywhere; }
+    .event-booking .booking-equipment-quantity { grid-column: 2; grid-row: 1 / span 2; }
+    .event-booking .booking-mobile-label { display: inline; }
+    .event-booking .booking-equipment-quantity .booking-mobile-label { color: #68717b; display: block; font-size: .75rem; margin-bottom: .25rem; }
+    .event-booking .setWidth { min-height: 2.75rem; width: 100%; }
 }

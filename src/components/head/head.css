@@ -1,5 +1,33 @@
-.headImg{
-    height: 3rem;
-    border-radius: 5%;
-    cursor: pointer;
+.site-header { background: #fff; border-bottom: 1px solid #e8e7e4; color: #17212b; }
+.site-header-inner { align-items: center; display: flex; min-height: 76px; }
+.site-logo { align-items: center; display: inline-flex; flex: 0 0 auto; margin-right: 2rem; }
+.site-logo img { display: block; height: 48px; width: auto; }
+.site-header-panel { align-items: center; display: flex; flex: 1; justify-content: space-between; }
+.site-nav-links { align-items: center; display: flex; gap: .35rem; list-style: none; margin: 0; padding: 0; }
+.site-nav-link { background: none; border: 0; border-radius: .4rem; color: #53606a; display: block; font-size: .95rem; font-weight: 700; padding: .65rem .85rem; text-decoration: none; }
+.site-nav-link:hover, .site-nav-link.is-active { color: #a32330; }
+.site-nav-link.is-active { background: #fbf0ef; }
+.site-services { position: relative; }
+.site-services-toggle { align-items: center; display: flex; gap: .5rem; }
+.site-chevron { border-bottom: 1.5px solid currentColor; border-right: 1.5px solid currentColor; height: .45rem; transform: translateY(-2px) rotate(45deg); width: .45rem; }
+.site-services-menu { background: #fff; border: 1px solid #e8e7e4; border-radius: .6rem; box-shadow: 0 8px 24px #17243b1a; left: 0; list-style: none; margin: .25rem 0 0; min-width: 190px; padding: .35rem; position: absolute; top: 100%; z-index: 20; }
+.site-services-menu a { border-radius: .35rem; color: #53606a; display: block; font-size: .9rem; padding: .7rem .75rem; text-decoration: none; }
+.site-services-menu a:hover { background: #f5f4f1; color: #a32330; }
+.site-header-actions { align-items: center; display: flex; gap: .6rem; }
+.site-header-actions .site-icon-button { color: #53606a; }
+.site-header-actions .site-avatar { height: 34px; width: 34px; }
+.site-account-button { background: #fff; border: 1px solid #bb303b; border-radius: .45rem; color: #a32330; font-size: .85rem; font-weight: 700; padding: .6rem .9rem; text-decoration: none; white-space: nowrap; }
+.site-account-button:hover { background: #fff4f4; color: #982631; }
+.site-menu-toggle { background: #fff; border: 1px solid #d5d9d9; border-radius: .45rem; display: none; padding: .65rem; }
+.site-menu-toggle span { background: #53606a; display: block; height: 2px; margin: 4px 0; width: 22px; }
+.site-header a:focus-visible, .site-header button:focus-visible { outline: 3px solid #bc5058; outline-offset: 3px; }
+@media (max-width: 991px) {
+    .site-header-inner { flex-wrap: wrap; justify-content: space-between; padding-bottom: .75rem; padding-top: .75rem; }
+    .site-menu-toggle { display: block; }
+    .site-header-panel { align-items: stretch; display: none; flex: 0 0 100%; padding-top: 1rem; }
+    .site-header-panel.is-open { display: flex; flex-direction: column; }
+    .site-nav-links { align-items: stretch; flex-direction: column; }
+    .site-nav-link { width: 100%; }
+    .site-services-menu { box-shadow: none; margin: 0 .85rem .5rem; position: static; }
+    .site-header-actions { border-top: 1px solid #eee; margin-top: .75rem; padding: .75rem .4rem 0; }
 }

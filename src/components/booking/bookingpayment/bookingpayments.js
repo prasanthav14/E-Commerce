@@ -31,14 +31,15 @@ function Bookingpayments() {
             axios({
                 method: "post",
                 url: `${process.env.REACT_APP_SERVER_URL}/pay/booking`,
-                data: { amount: total }
+                data: { amount: total, paymentType, bookingData },
+                withCredentials: true
             }).then(resp => {
                 // console.log(resp);
 
                 const options = {
                     "key": `${process.env.REACT_APP_RAZOR_KEY}`, // Enter the Key ID generated from the Dashboard
-                    "amount": total, // Amount is in currency subunits. Default currency is INR. Hence, 50000 refers to 50000 paise
-                    "currency": "INR",
+                    "amount": resp.data.amount,
+                    "currency": resp.data.currency,
                     "name": "AV Event Solutions",
                     "description": "Payment agianst item rental",
                     "image": `${process.env.PUBLIC_URL}/img/avlogoed.png`,
@@ -47,9 +48,6 @@ function Bookingpayments() {
                         "name": `${userData.fName} ${userData.lName}`,
                         "email": userData.email,
                         "contact": ""
-                    },
-                    "notes": {
-                        "ItemDetails": JSON.stringify(bookingData)
                     },
                     "theme": { "color": "#F05151" },
                     "timeout": 180,
@@ -70,7 +68,16 @@ function Bookingpayments() {
                         await axios({
                             method: "post",
                             url: `${process.env.REACT_APP_SERVER_URL}/pay/bookingpaymentstatus`,
-                            data: { status: true, ...data, date: new Date().toUTCString(), email: userData.email, bookingData: bookingData, amount: total, paymentType: paymentType }
+                            withCredentials: true,
+                            data: {
+                                status: true,
+                                ...data,
+                                date: new Date().toUTCString(),
+                                email: userData.email,
+                                bookingData,
+                                amount: total,
+                                paymentType
+                            }
                         }).then(response => {
                             alert("Payment Success");
                             toast.success("Payment Success", {
@@ -80,6 +87,9 @@ function Bookingpayments() {
                                     setGlobalState("personal");
                                 }
                             });
+                        }).catch(error => {
+                            console.error("Could not save booking payment status:", error);
+                            toast.error("Payment completed, but its status could not be saved. Contact support before retrying.");
                         })
                     },
                 };
@@ -105,7 +115,16 @@ function Bookingpayments() {
                     await axios({
                         method: "post",
                         url: `${process.env.REACT_APP_SERVER_URL}/pay/bookingpaymentstatus`,
-                        data: { status: false, ...data, date: new Date().toUTCString(), email: userData.email, bookingData: bookingData, amount: total, paymentType: paymentType }
+                        withCredentials: true,
+                        data: {
+                            status: false,
+                            ...data,
+                            date: new Date().toUTCString(),
+                            email: userData.email,
+                            bookingData,
+                            amount: total,
+                            paymentType
+                        }
                     }).then(response => {
                         alert(`Payment Failed-${data.description}`);
                         toast.error(`Payment Failed-${data.description}`, {
@@ -113,10 +132,18 @@ function Bookingpayments() {
                                 // console.log(response)
                             }
                         });
+                    }).catch(error => {
+                        console.error("Could not save failed booking payment status:", error);
+                        toast.error("Payment failed and its status could not be saved.");
                     })
                 });
 
                 paymentObject.open();
+            }).catch(error => {
+                console.error("Could not start booking checkout:", error);
+                toast.error(error.response && error.response.status === 409
+                    ? "Equipment prices changed. Refresh and review your order."
+                    : "Could not start checkout. Please try again.");
             })
         }
         else
@@ -142,100 +169,68 @@ function Bookingpayments() {
     }, []);
 
     return (
-        <div className='container bg-secondary py-2'>
-
-            <div className="row bookingPreviewContainerDiv1 mb-1 bg-light">
-
-                <h3 className="card-title mt-3">Preview - Booking details</h3>
-                <hr/>
-
-                <div className="col-lg-8 col-md-10 col-12 my-2">
-                    <div className="row">
-                        <strong>{bookingData.bookingItems.eventName}</strong>
-                        <h6>{`Date : ${bookingData.bookingItems.eventDate}`}</h6>
-                        <h6>{`Time : ${bookingData.bookingItems.eventTime}`}</h6>
-                        <h6>{`Type : ${bookingData.bookingItems.onstage ? "On-stage Event" : bookingData.bookingItems.openstage ? "Open-stage Event" : null}`}</h6>
-                        <strong>Contact Address</strong>
-                        <small>{`Name  : ${bookingData.contactData.fName} ${bookingData.contactData.lName}`}</small>
-                        <small>{`Place : ${bookingData.contactData.place}, ${bookingData.contactData.district} dist.`}</small>
-                        <small>{`Phone : ${bookingData.contactData.phone}`}</small>
-                        <small>{`Email : ${bookingData.contactData.email}`}</small>
-                        <strong>Billing Address</strong>
-                        <small>{`Name  : ${bookingData.contactData.billingfName} ${bookingData.contactData.billinglName}`}</small>
-                        <small>{`Place : ${bookingData.contactData.billingplace}, ${bookingData.contactData.billingdistrict} dist.`}</small>
-                        <small>{`Phone : ${bookingData.contactData.billingphone}`}</small>
-                        <small>{`Email : ${bookingData.contactData.billingemail}`}</small>
-                    </div>
-
-                    <strong >Requirements</strong>
+        <div className="booking-review-layout">
+            <section className="booking-review-panel" aria-labelledby="booking-review-heading">
+                <p className="booking-eyebrow">Almost there</p>
+                <h2 id="booking-review-heading">Review your booking</h2>
+                <div className="booking-review-section">
+                    <h3>Event details</h3>
+                    <p className="booking-review-event">{bookingData.bookingItems.eventName}</p>
+                    <p>{`Date: ${bookingData.bookingItems.eventDate}`}</p>
+                    <p>{`Time: ${bookingData.bookingItems.eventTime}`}</p>
+                    <p>{`Type: ${bookingData.bookingItems.onstage ? "On-stage Event" : bookingData.bookingItems.openstage ? "Open-stage Event" : ""}`}</p>
+                </div>
+                <div className="booking-address-grid">
+                    <section className="booking-review-section">
+                        <h3>Contact address</h3>
+                        <p>{`${bookingData.contactData.fName} ${bookingData.contactData.lName}`}</p>
+                        <p>{`${bookingData.contactData.place}, ${bookingData.contactData.district} dist.`}</p>
+                        <p>{bookingData.contactData.phone}</p>
+                        <p>{bookingData.contactData.email}</p>
+                    </section>
+                    <section className="booking-review-section">
+                        <h3>Billing address</h3>
+                        <p>{`${bookingData.contactData.billingfName} ${bookingData.contactData.billinglName}`}</p>
+                        <p>{`${bookingData.contactData.billingplace}, ${bookingData.contactData.billingdistrict} dist.`}</p>
+                        <p>{bookingData.contactData.billingphone}</p>
+                        <p>{bookingData.contactData.billingemail}</p>
+                    </section>
+                </div>
+                <section className="booking-review-section">
+                    <h3>Requirements</h3>
                     {bookingData.bookingItems.pasystem && <p>{`PA Wattage: ${bookingData.bookingItems.pawattage}`}</p>}
-
-                    {
-                        CatogoryArr.map((cat, ind) => {
-                            let filteredArr;
-                            filteredArr = bookingData.bookingItems.items.filter(e => (e.category === cat))
-                            return (
-                                <div key={ind}>
-                                    {
-                                        (filteredArr.length > 0) && <>
-                                            <h6>{cat}</h6>
-                                            <table className='bookingPreviewTableCls'>
-                                                <thead>
-                                                    <tr>
-                                                        <th className="bookingPreviewRowCenter">Sl.No</th>
-                                                        <th className="bookingPreviewRowCenter">Item</th>
-                                                        <th className="bookingPreviewRowCenter">Qty</th>
-                                                    </tr>
-                                                </thead>
-                                                {
-                                                    filteredArr.map((item, index) => {
-                                                        return (
-                                                            <tbody key={index}>
-                                                                <tr >
-                                                                    <td className="bookingPreviewRowCenter">{index + 1}</td>
-                                                                    <td className="bookingPreviewRowCenter">{item.subCategory}</td>
-                                                                    <td className="bookingPreviewRowCenter">{item.qty}</td>
-                                                                </tr>
-                                                            </tbody>
-                                                        )
-                                                    })}
-                                            </table>
-                                        </>
-                                    }
-                                </div>
-                            )
-                        })
-                    }
-
-                    <div className='row'>
-                        < strong >Comments</strong>
-                        <h6>{bookingData.bookingItems.comments}</h6>
-                    </div>
-
-                </div>
-            </div>
-
-
-            <div className='col-lg-12 col-md-12 col-12 mt-1 mx-auto checkoutCls'>
-
-                <div className="row card mx-auto" >
-                    <div className="card-body">
-                        <h5 className="card-title">Sub Total</h5>
-                        <p className="card-text justify-content-center">You can proceed by paying the Total amout or the advance.</p>
-                        <div>
-                            <label htmlFor='total'>Total Amount <small className="text-success">{` (*Inc. all taxes)`}</small></label>
-                            <p id='total' className="priceTag fst-italic">{`Rs.${bookingData.amount}/-`}</p>
-                            <label htmlFor='advance'>Advance Amount</label>
-                            <p id="advance" className="priceTag fst-italic">{`Rs.${bookingData.amount * .25}/-`}</p>
-                            <small className="text-success">{`* In advance payment, rest of the rent (Rs.${bookingData.amount * .75}/-) has to be settled after the program.`}</small>
-                            <div className='mt-2'>
-                                <button onClick={() => { handleCheckout("Full Payment", bookingData.amount, bookingData) }} className="btn btn-sm btn-primary">Pay Total</button>
-                                <button onClick={() => { handleCheckout("Advance Payment", bookingData.amount * .25, bookingData) }} className="btn btn-sm btn-primary ms-2 ">Pay Advance</button>
+                    {CatogoryArr.map(cat => {
+                        const filteredArr = bookingData.bookingItems.items.filter(item => item.category === cat);
+                        return filteredArr.length > 0 && (
+                            <div className="booking-review-category" key={cat}>
+                                <h4>{cat}</h4>
+                                <table className="booking-review-table">
+                                    <thead><tr><th>Item</th><th>Qty</th></tr></thead>
+                                    <tbody>{filteredArr.map((item, index) =>
+                                        <tr key={`${item.subCategory}-${index}`}><td>{item.subCategory}</td><td>{item.qty}</td></tr>
+                                    )}</tbody>
+                                </table>
                             </div>
-                        </div>
-                    </div>
+                        );
+                    })}
+                </section>
+                <section className="booking-review-section">
+                    <h3>Comments</h3>
+                    <p className="booking-review-comments">{bookingData.bookingItems.comments}</p>
+                </section>
+            </section>
+            <aside className="booking-summary" aria-label="Booking payment summary">
+                <p className="booking-eyebrow">Your booking</p>
+                <h2>Payment summary</h2>
+                <p className="booking-summary-intro">Choose to pay the full amount or an advance.</p>
+                <div className="booking-summary-line"><span>Total <small>(incl. taxes)</small></span><strong>{`Rs. ${bookingData.amount}/-`}</strong></div>
+                <div className="booking-summary-line"><span>Advance (25%)</span><strong>{`Rs. ${bookingData.amount * .25}/-`}</strong></div>
+                <p className="booking-summary-note">{`With advance payment, the remaining Rs. ${bookingData.amount * .75}/- is due after the program.`}</p>
+                <div className="booking-summary-actions">
+                    <button type="button" className="booking-primary" onClick={() => handleCheckout("Full Payment", bookingData.amount, bookingData)}>Pay total</button>
+                    <button type="button" className="booking-secondary" onClick={() => handleCheckout("Advance Payment", bookingData.amount * .25, bookingData)}>Pay advance</button>
                 </div>
-            </div>
+            </aside>
         </div>
     )
 }
