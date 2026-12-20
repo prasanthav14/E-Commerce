@@ -3,11 +3,11 @@ import './gallery.css';
 
 function Gallery() {
     return (
-        <section>
-            <div id="gallery" className="mt-2">
-                <div className=" bg-dark text-center">
-                    <h1 className="text-light ">Our Brands</h1>
-                </div>
+        <section className="home-brands" id="gallery">
+            <div className="container home-section-heading">
+                <p className="home-eyebrow">Our equipment</p>
+                <h2>Brands we work with.</h2>
+                <p>Explore some of the brands behind our setup.</p>
             </div>
 
             <div className="container mb-2">

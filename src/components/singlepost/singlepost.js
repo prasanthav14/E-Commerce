@@ -1,205 +1,126 @@
 import React, { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
-// import LoadingSpinner from "../loadingAnim/loadingAnim.js";
-import './singlepost.css';
-import Loader from "../loader/loader.js";
-
+import { useNavigate, useParams } from 'react-router-dom';
+import axios from 'axios';
 import { toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
-
-import axios from "axios";
-
-import { useNavigate } from "react-router-dom";
 import cartCountStore from '../../zustand/store';
+import './singlepost.css';
 
 function Singlepost() {
-    const { refId } = useParams();              //-----> refer App.js
-    const [isLoaded, setIsloaded] = useState(false);
-    const [itemData, setItemData] = useState("");
-    // const [isLoading, setIsLoading] = useState(true);
-    const [text, setText] = useState("");
-    // const [comment, setComment] = useState([]);
-    // const [currentuser, setCurrentuser] = useState("");
-    const [cartRefresh, setcartRefresh] = useState(false);
+    const { refId } = useParams();
+    const navigate = useNavigate();
     const cartCount = cartCountStore(state => state.cartCount);
-
-    const Navigate = useNavigate();
+    const [itemData, setItemData] = useState(null);
+    const [loadState, setLoadState] = useState('loading');
+    const [cartRefresh, setCartRefresh] = useState(false);
 
     useEffect(() => {
-        console.log(refId);
+        let active = true;
+        setLoadState('loading');
+        setItemData(null);
         axios({
             method: 'post',
             url: `${process.env.REACT_APP_SERVER_URL}/item/readsingleitem`,
             data: { id: refId },
-            responseType: 'json',
+            responseType: 'json'
         })
-            .then((resp) => {
-                // if (resp.status === 200) {
-                //   console.log(resp.data);
-                // console.log(resp.data);
-                // console.log("data transfer success");
-                setItemData(resp.data);
-                setIsloaded(true);
-                // }
-                // else {
-                //     console.log(resp.status + " : " + resp.statusText)
-                //     setIsloaded(false);
-                //     Navigate(-1);
-                // }
+            .then(response => {
+                if (!active) return;
+                setItemData(response.data);
+                setLoadState(response.data ? 'loaded' : 'not-found');
             })
-            .catch(err => {
-                console.log("error api fetch: ");
-                console.log(err);
-                setIsloaded(false);
-                Navigate(-1);
-            })
-
-    }, []);
+            .catch(error => {
+                if (!active) return;
+                console.error('Could not load equipment details:', error);
+                setLoadState('error');
+            });
+        return () => { active = false; };
+    }, [refId]);
 
     useEffect(() => {
-        if (localStorage.getItem("item"))
-            cartCount(JSON.parse(localStorage.getItem("item")).length);
-        else
-            cartCount(0);
-    }, [cartRefresh])
+        const cart = localStorage.getItem('item');
+        cartCount(cart ? JSON.parse(cart).length : 0);
+    }, [cartRefresh, cartCount]);
 
-    const pageloaded = () => {
-        return (null);
-    }
-
-    function handleComment() {
-        toast.warning(`This feature currently unavailable`);
-        // const status = () => {
-        //     onAuthStateChanged(auth, (user) => {
-        //         if (user) {
-        //             if (text !== "") {
-        //                 // console.log(`${user.displayName} is the current user at commentFn`);
-        //                 const timeNow = new Date().toUTCString();
-        //                 // setComment(pre=>[...pre, { user: user.displayName, comment: text, time: timeNow }])
-        //                 comment.push({ user: user.displayName, comment: text, time: timeNow });
-
-        //                 const uploadComment = async () => {
-        //                     try {
-        //                         const userRef = doc(db, "userData", key);
-        //                         await updateDoc(userRef, {
-        //                             Comments: comment
-        //                         }).then(() => {
-        //                             // console.log("comments updated: " + user.displayName);
-        //                         })
-        //                     }
-        //                     catch (error) { console.error(error); }
-        //                 }
-        //                 uploadComment();
-        //                 setText("");
-        //             }
-        //         }
-        //         else {
-        //             setText("");
-        //             // console.log('User signed out');
-        //             toast.error(`User not logged-in`, { onClose: () => Navigate("/userlogin") });
-        //             return (null);
-        //         }
-        //     })
-        // }
-        // status();
-        return (null);
-
-    }
-
-    function addToCart(refId) {
-        let tempObj = [];
-        // console.log(localStorage.getItem("item"))
-        if (localStorage.getItem("item")) {
-            tempObj = JSON.parse(localStorage.getItem("item"));
-            if (tempObj.filter(e => (e.id === refId)).length === 0) {
-                tempObj.push({ id: refId, qty: 1 });
-                localStorage.removeItem("item");
-                localStorage.setItem("item", JSON.stringify(tempObj));
-            }
+    function addToCart() {
+        const cart = localStorage.getItem('item') ? JSON.parse(localStorage.getItem('item')) : [];
+        if (!cart.some(item => item.id === itemData.refId)) {
+            cart.push({ id: itemData.refId, qty: 1 });
+            localStorage.setItem('item', JSON.stringify(cart));
         }
-        else {
-            tempObj.push({ id: refId, qty: 1 });
-            localStorage.setItem("item", JSON.stringify(tempObj));
-        }
-        setcartRefresh(prev => (!prev));
-        toast.success(`Item added to cart`);
+        setCartRefresh(previous => !previous);
+        toast.success('Item added to cart');
     }
+
+    const category = itemData && (itemData.paSystem ? 'paSystem' : itemData.illuminary ? 'illuminary' : itemData.powerSystem ? 'powerSystem' : null);
+    const itemClass = itemData && (itemData.paSystem ? 'PA System' : itemData.illuminary ? 'Illuminary' : itemData.powerSystem ? 'Power System' : null);
+    const itemDate = itemData ? new Date(itemData.refId) : null;
+    const tags = itemData && [
+        itemData.onStage && 'On Stage',
+        itemData.openStage && 'Open Stage',
+        itemData.paSystem && 'PA System',
+        itemData.illuminary && 'Illuminary',
+        itemData.powerSystem && 'Power System'
+    ].filter(Boolean);
 
     return (
-        <div className="container mt-2">
-            <div className="row mx-auto my-auto">
-
-
-                {(!isLoaded) ? <Loader /> :
-
-                    <div className="card bg-light p-2">
-                        <div>
-                            <img src={itemData.imageUrl} onLoad={pageloaded} className="row mt-2 postImg mx-auto card-img-top" alt={itemData.modelName} />
-                            {/* onLoad={setIsLoading(false)} */}
+        <main className="product-detail">
+            <header className="product-detail-hero">
+                <div className="container">
+                    <p className="product-detail-eyebrow">Equipment rental</p>
+                    <h1>Equipment details.</h1>
+                    <p>Find the right setup for your next event.</p>
+                </div>
+            </header>
+            <div className="container product-detail-content">
+                <button type="button" className="product-detail-back" onClick={() => navigate(category ? `/availability/${category}` : '/rent')}>
+                    <span aria-hidden="true">&larr;</span> {category ? 'Back to equipment' : 'Browse equipment'}
+                </button>
+                {loadState === 'loading' && <p className="product-detail-message" role="status">Loading equipment...</p>}
+                {loadState === 'error' && <p className="product-detail-message product-detail-error" role="alert">Could not load equipment. Please refresh the page and try again.</p>}
+                {loadState === 'not-found' && <p className="product-detail-message" role="status">This equipment could not be found.</p>}
+                {loadState === 'loaded' && itemData &&
+                    <>
+                        <article className="product-detail-card">
+                            <div className="product-detail-image">
+                                <img src={itemData.imageUrl} alt={itemData.modelName} />
+                            </div>
+                            <div className="product-detail-info">
+                                <p className="product-detail-eyebrow">{itemData.subCategory || 'Equipment'}</p>
+                                <h2>{itemData.brand} - {itemData.modelName}</h2>
+                                {tags.length > 0 && <div className="product-detail-tags">{tags.map(tag => <span key={tag}>{tag}</span>)}</div>}
+                                {itemData.breif && <div className="product-detail-description">
+                                    {itemData.breif.split('$').map((paragraph, index) => <p key={index}>{paragraph}</p>)}
+                                </div>}
+                                <div className="product-detail-purchase">
+                                    <div><span>Rental price</span><p>{`Rs. ${itemData.price}/-`}</p></div>
+                                    <button type="button" className="product-detail-primary" onClick={addToCart}>Add to cart</button>
+                                </div>
+                            </div>
+                        </article>
+                        <div className="product-detail-sections">
+                            <section className="product-detail-panel" aria-labelledby="product-specifications">
+                                <p className="product-detail-eyebrow">The details</p>
+                                <h2 id="product-specifications">Technical specifications</h2>
+                                <dl className="product-detail-specs">
+                                    {itemData.subCategory && <div><dt>Category</dt><dd>{itemData.subCategory}</dd></div>}
+                                    {itemData.brand && <div><dt>Brand</dt><dd>{itemData.brand}</dd></div>}
+                                    {itemData.modelName && <div><dt>Model</dt><dd>{itemData.modelName}</dd></div>}
+                                    {itemData.power && itemData.power !== 0 ? <div><dt>Power</dt><dd>{itemData.power}</dd></div> : null}
+                                    {itemClass && <div><dt>Item class</dt><dd>{itemClass}</dd></div>}
+                                    {itemDate && !Number.isNaN(itemDate.getTime()) && <div><dt>Date</dt><dd><time dateTime={itemDate.toISOString()}>{itemDate.toLocaleString()}</time></dd></div>}
+                                </dl>
+                            </section>
+                            <section className="product-detail-panel" aria-labelledby="product-reviews">
+                                <p className="product-detail-eyebrow">Customer feedback</p>
+                                <h2 id="product-reviews">Reviews</h2>
+                                <p className="product-detail-review-note">Reviews are currently unavailable. You cannot submit a review at this time.</p>
+                            </section>
                         </div>
-
-                        <div className="card-body col-md-6 col-lg-6">
-                            <div className="row ps-3" style={{ textAlign: "center" }}>
-                                {itemData.onStage && <h6 className="tagCls">On Stage</h6>}
-                                {itemData.openStage && <h6 className="tagCls">Open Stage</h6>}
-                                {itemData.paSystem && <h6 className="tagCls">PA System</h6>}
-                                {itemData.illuminary && <h6 className="tagCls">Illuminary</h6>}
-                                {itemData.powerSystem && <h6 className="tagCls">Power System</h6>}
-                            </div>
-
-
-                            <div className="row">
-                                <div className="col-lg-6 col-7">
-                                    <div className="text-left">
-                                        <p className="singlePriceTag fst-italic my-auto">{`Rs. ${itemData.price}/-`}</p>
-                                    </div>
-                                </div>
-                                <div style={{ textAlign: "right" }} className="col-lg-6 col-5 my-auto">
-                                    <button onClick={() => { addToCart(itemData.refId) }} className="btn btn-sm btn-primary my-auto">Add to cart</button>
-                                </div>
-                            </div>
-
-
-
-                            <h3 className="card-title mt-3">{`${itemData.brand} - ${itemData.modelName}`}</h3>
-                            {/* <p style={{ textAlign: "justify" }} className="card-text">{dbData.breif}</p> */}
-                            {itemData.breif && itemData.breif.split('$').map((e, index) => (<p key={index} style={{ textAlign: "justify" }} className="card-text">{e}</p>))}
-
-                            <h4 className="card-title mb-2">Technical Specification</h4>
-
-                            <div className="specCls">
-                                {itemData.subCategory && <h6>{`Category : ${itemData.subCategory}`}</h6>}
-                                {itemData.brand && <h6>{`Brand : ${itemData.brand}`}</h6>}
-                                {itemData.modelName && <h6>{`Model : ${itemData.modelName}`}</h6>}
-                                {itemData.power && (itemData.power !== 0) ? <h6>{`Power : ${itemData.power}`} </h6> : null}
-                                <h6>{`Item class : ${itemData.paSystem ? `PA System` : `${itemData.illuminary ? `Illuminary` : `Power System`}`}`}</h6>
-                            </div>
-
-                            {/* add comments */}
-                            <div className="mb-5 form-group col-lg-12">
-                                <h3 htmlFor="comment">Reviews</h3>
-                                {/* {comment.map((e, index) => (
-                                    <div key={index} className='card-text commentDiv col-md-12'>
-                                        <h6><pre>{e.user}</pre></h6>
-                                        <h6 className="commentText">{e.comment}</h6>
-                                        <h6 className='commentTime'>{new Date(e.time).toLocaleString()}</h6>
-                                    </div>
-                                ))} */}
-                                <div className='card-text col-lg-12'>
-                                    <textarea type="text" value={text} onChange={(event) => { setText(event.target.value) }} className="commentboxDiv form-control" id="comment" placeholder="Write your review here..." />
-                                </div>
-
-                                <button type="button" onClick={handleComment} className="mt-2 mb-3 btn btn-sm btn-danger"><small>Publish</small></button>
-                            </div>
-
-                            <h6 className="card-text"><small className="preCls text-muted">{new Date(itemData.refId).toLocaleString()}</small></h6>
-
-                        </div>
-                    </div>
-                }
+                    </>}
             </div>
-        </div >
-    )
+        </main>
+    );
 }
 
-export default Singlepost
+export default Singlepost;

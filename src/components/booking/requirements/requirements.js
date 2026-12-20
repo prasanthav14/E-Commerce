@@ -24,6 +24,7 @@ function Requirements() {
     const [itemReq, setitemReq] = useState([]);
     const [itemsDataArr, setItemsDataArr] = useState([]);
     const [isLoaded, setIsLoaded] = useState(false);
+    const [loadError, setLoadError] = useState(false);
     const totalRef = useRef(0);
     // const Navigate = useNavigate();
     const categoryNameArr = [{ ref: "paSystem", name: "PA System" }, { ref: "illuminary", name: "Illuminary" }, { ref: "powerSystem", name: "Power System" }]
@@ -71,8 +72,8 @@ function Requirements() {
                 // }
             })
             .catch((err)=>{
-                console.log("error @ readitem booking req");
-                console.log(err);
+                console.error("Could not load booking equipment:", err);
+                setLoadError(true);
                 setIsLoaded(false);
                 setItemsDataArr([]);
             })
@@ -131,10 +132,11 @@ function Requirements() {
 
         <>
 
-            {!isLoaded ? <Loader /> :
+            {loadError ? <p className="booking-form-panel booking-load-error" role="alert">Could not load equipment. Please refresh the page and try again.</p> :
+                !isLoaded ? <Loader /> :
 
-                <div className="my-1">
-                    <div className="p-3 bg-light">
+                <div className="booking-form-panel">
+                    <div>
                         <form onSubmit={handleSubmit} method="POST">
 
                             <div className="row mb-3">
@@ -190,7 +192,7 @@ function Requirements() {
                             {inputs.pasystem &&
                                 <div className="row">
                                     <div className="form-group col-lg-6 col-md-12 col-12">
-                                        <label htmlFor="comments">Expected wattage of PA system</label>
+                                        <label htmlFor="pawattage">Expected wattage of PA system</label>
                                         <input required onChange={handleChange} value={inputs.pawattage} name="pawattage" className="form-group form-control mb-3" id="pawattage" placeholder="eg: 5000W" />
                                     </div>
                                 </div>
@@ -220,14 +222,14 @@ function Requirements() {
                                                 <div key={ind}>
                                                     <h4 className="card-title m-2">{categoryName.name}</h4>
 
-                                                    <div className="col-lg-8 col-md-12 col-12">
-                                                        <table className='tableCls'>
+                                                    <div className="booking-table-scroll">
+                                                        <table className='tableCls' aria-label={`${categoryName.name} equipment`}>
                                                             <thead>
                                                                 <tr>
-                                                                    <th className="allUsersRowCenter">Sl.No</th>
-                                                                    <th className="allUsersRowCenter">Sub category</th>
-                                                                    <th className="allUsersRowCenter">Approx Rent</th>
-                                                                    <th className="allUsersRowCenter">Qty</th>
+                                                                    <th scope="col">Sl.No</th>
+                                                                    <th scope="col">Sub category</th>
+                                                                    <th scope="col">Approx Rent</th>
+                                                                    <th scope="col">Qty</th>
                                                                 </tr>
                                                             </thead>
                                                             {uniqueSubCategoryNames.map((uniqueSubCategoryName, index) => {
@@ -243,37 +245,12 @@ function Requirements() {
                                                                 return (
                                                                     <tbody key={index}>
                                                                         <tr >
-                                                                            <td className="allUsersRowCenter">{index + 1}</td>
-                                                                            <td className="allUsersRowCenter">{uniqueSubCategoryName}</td>
-                                                                            <td className="allUsersRowCenter">{avgPrice}</td>
-                                                                            <td className="allUsersRowCenter setWidthDiv">
-
-                                                                                {/* {!more ? <select className="setWidth" onChange={event => {
-                                                                                    if (event.target.value < 10) {
-                                                                                        const temp = itemReq.filter(e => (e.subCategory === uniqueSubCategoryName))
-                                                                                        if (temp.length > 0)
-                                                                                            temp.map(e => (e.qty = event.target.value))
-                                                                                        else
-                                                                                            setitemReq(prev => [...prev, { category: categoryName.name, subCategory: uniqueSubCategoryName, qty: event.target.value, price: avgPrice }]);
-                                                                                    }
-                                                                                    else
-                                                                                        setMore(true);
-                                                                                    setcartRefresh(prev => (!prev)) // only for refreshing the amounts according to the qty set
-                                                                                }} id='quantity' defaultValue={0}>
-                                                                                    <option muted>0</option>
-                                                                                    <option value={1}>1</option>
-                                                                                    <option value={2}>2</option>
-                                                                                    <option value={3}>3</option>
-                                                                                    <option value={4}>4</option>
-                                                                                    <option value={5}>5</option>
-                                                                                    <option value={6}>6</option>
-                                                                                    <option value={7}>7</option>
-                                                                                    <option value={8}>8</option>
-                                                                                    <option value={9}>9</option>
-                                                                                    <option value={10}>more</option>
-                                                                                </select>
-                                                                                    : */}
-                                                                                <input min={0} className="setWidth" type="number" onChange={event => {
+                                                                            <td className="booking-equipment-index">{index + 1}</td>
+                                                                            <td className="booking-equipment-name">{uniqueSubCategoryName}</td>
+                                                                            <td className="booking-equipment-price"><span className="booking-mobile-label" aria-hidden="true">Approx rent: </span>{avgPrice}</td>
+                                                                            <td className="booking-equipment-quantity">
+                                                                                <span className="booking-mobile-label" aria-hidden="true">Qty</span>
+                                                                                <input min={0} max={250} aria-label={`Quantity for ${categoryName.name} ${uniqueSubCategoryName}`} className="setWidth" type="number" onChange={event => {
 
                                                                                     if (event.target.value >= 0 && event.target.value <= 250) {
                                                                                         const temp = itemReq.filter(e => (e.subCategory === uniqueSubCategoryName))
@@ -284,10 +261,7 @@ function Requirements() {
                                                                                     }
                                                                                     setcartRefresh(prev => (!prev)) // only for refreshing the amounts according to the qty set
 
-                                                                                }} id='quantity' defaultValue={0}></input>
-
-                                                                                {/* } */}
-
+                                                                                }} defaultValue={0} />
                                                                             </td>
                                                                         </tr>
                                                                     </tbody>
@@ -301,10 +275,10 @@ function Requirements() {
                                         })}
 
                                         <div className=" mt-3">
-                                            <h2 htmlFor="Comments">Comments</h2>
+                                            <h2 id="booking-comments-heading">Comments</h2>
                                             <hr />
                                             <div className="col-lg-6 col-md-8 col-12">
-                                                <textarea required onChange={handleChange} value={inputs.comments} name="comments" className="form-group form-control mb-3" id="comments" placeholder="Note down your comments...">
+                                                <textarea aria-labelledby="booking-comments-heading" required onChange={handleChange} value={inputs.comments} name="comments" className="form-group form-control mb-3" id="comments" placeholder="Note down your comments...">
                                                 </textarea>
                                             </div>
                                         </div>
@@ -313,12 +287,12 @@ function Requirements() {
                                             <h2 htmlFor="Total Rent">Total Rent</h2>
                                             <hr />
                                         </div>
-                                        <h2 className="m-3 priceTag" name="Total Rent">{`Rs.${totalRef.current}/-`}</h2>
+                                        <p className="booking-estimate" name="Total Rent">{`Rs. ${totalRef.current}/-`}</p>
 
                                     </div>
                                 </section>
                             }
-                            <button className="btn btn-outline-danger btn-sm my-2" name="RequirementSubmit" type="submit">Submit</button>
+                            <button className="booking-primary" name="RequirementSubmit" type="submit">Review booking</button>
                         </form>
 
                     </div>

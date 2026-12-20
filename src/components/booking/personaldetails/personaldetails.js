@@ -56,7 +56,9 @@ function Personaldetails() {
     }, [])
 
     useEffect(() => {
-        setPersonalInputs({ fName: userData.fName, lName: userData.lName, place: "", district: "", phone: "", email: userData.email });
+        if (userData) {
+            setPersonalInputs({ fName: userData.fName, lName: userData.lName, place: "", district: "", phone: "", email: userData.email });
+        }
     }, [userData])
 
     // useEffect(() => {
@@ -105,8 +107,8 @@ function Personaldetails() {
         <>
             {!userData ? <Loader /> :
 
-                <div className="container my-2">
-                    <div className="p-3 bg-light">
+                <div className="booking-form-panel">
+                    <div>
                         <form onSubmit={handleSubmit} method="POST">
 
                             <div className="my-3">
@@ -116,21 +118,21 @@ function Personaldetails() {
 
                             <div className="row mb-3">
                                 <div className="form-group col-lg-4 col-12">
-                                    <label htmlFor="Firstname">First name</label>
-                                    <input disabled={true} type="text" onChange={handlePersonalChange} className="form-control required" name="fName" value={personalInputs.fName} id="Firstname" placeholder="First name" />
+                                    <label htmlFor="contact-first-name">First name</label>
+                                    <input disabled={true} type="text" onChange={handlePersonalChange} className="form-control required" name="fName" value={personalInputs.fName} id="contact-first-name" placeholder="First name" />
                                 </div>
                                 <div className="form-group col-lg-2 col-12">
-                                    <label htmlFor="Lastname">Last name</label>
-                                    <input disabled={true} type="text" onChange={handlePersonalChange} className="form-control required" name="lName" value={personalInputs.lName} id="Lastname" placeholder="Last name" />
+                                    <label htmlFor="contact-last-name">Last name</label>
+                                    <input disabled={true} type="text" onChange={handlePersonalChange} className="form-control required" name="lName" value={personalInputs.lName} id="contact-last-name" placeholder="Last name" />
                                 </div>
                                 <div className="form-group col-lg-3 col-12 mb-3 ">
-                                    <label htmlFor="validationCustom04">Place</label>
-                                    <input required type="text" onChange={handlePersonalChange} className="form-control required" name="place" value={personalInputs.place} id="validationCustom04" placeholder="Place" />
+                                    <label htmlFor="contact-place">Place</label>
+                                    <input required type="text" onChange={handlePersonalChange} className="form-control required" name="place" value={personalInputs.place} id="contact-place" placeholder="Place" />
                                 </div>
                                 <div className="form-group col-lg-3 col-12 mb-3 ">
-                                    <label htmlFor="validationCustom04">District</label>
+                                    <label htmlFor="contact-district">District</label>
 
-                                    <select required onChange={handlePersonalChange} value={personalInputs.district} name="district" className="form-control required">
+                                    <select id="contact-district" required onChange={handlePersonalChange} value={personalInputs.district} name="district" className="form-control required">
                                         <option className='dropdown-item' value="" muted disabled={true}>-Select-</option>
                                         <option className="dropdown-item" value="Ernakulam">Ernakulam</option>
                                         <option className="dropdown-item" value="Thrissur">Thrissur</option>
@@ -143,12 +145,12 @@ function Personaldetails() {
 
                             <div className="row mb-3">
                                 <div className="form-group col-lg-6 col-12">
-                                    <label htmlFor="inputEmail4">Phone Number</label>
-                                    <input required type="tel" onChange={handlePersonalChange} className="form-control required" name="phone" value={personalInputs.phone} id="inputPhone" placeholder="Phone No." />
+                                    <label htmlFor="contact-phone">Phone Number</label>
+                                    <input required type="tel" onChange={handlePersonalChange} className="form-control required" name="phone" value={personalInputs.phone} id="contact-phone" placeholder="Phone No." />
                                 </div>
                                 <div className="form-group col-lg-6 col-12">
-                                    <label htmlFor="inputEmail4">Email</label>
-                                    <input disabled={true} type="email" onChange={handlePersonalChange} className="form-control required" name="email" value={personalInputs.email} id="inputEmail4" placeholder="Email" />
+                                    <label htmlFor="contact-email">Email</label>
+                                    <input disabled={true} type="email" onChange={handlePersonalChange} className="form-control required" name="email" value={personalInputs.email} id="contact-email" placeholder="Email" />
                                 </div>
                             </div>
 
@@ -160,27 +162,27 @@ function Personaldetails() {
                             <div className="row mb-3">
                                 <div className="col-md-6" id="billing address">
                                     <input type="checkbox" onChange={handleBillingCheck} id="billingCheck" />
-                                    <label className="form-group ms-2"> Same as personal address</label>
+                                    <label htmlFor="billingCheck" className="form-group ms-2"> Same as personal address</label>
                                 </div>
                             </div>
 
                             <div className="row mb-3">
                                 <div className="form-group col-lg-4 col-12">
-                                    <label htmlFor="Firstname">First name</label>
-                                    <input required type="text" onChange={handleBillingChange} disabled={disable} className="form-control required" name="billingfName" value={billingInputs.billingfName} id="Firstname" placeholder="First name" />
+                                    <label htmlFor="billing-first-name">First name</label>
+                                    <input required type="text" onChange={handleBillingChange} disabled={disable} className="form-control required" name="billingfName" value={billingInputs.billingfName} id="billing-first-name" placeholder="First name" />
                                 </div>
                                 <div className="form-group col-lg-2 col-12">
-                                    <label htmlFor="Lastname">Last name</label>
-                                    <input required type="text" onChange={handleBillingChange} disabled={disable} className="form-control required" name="billinglName" value={billingInputs.billinglName} id="Lastname" placeholder="Last name" />
+                                    <label htmlFor="billing-last-name">Last name</label>
+                                    <input required type="text" onChange={handleBillingChange} disabled={disable} className="form-control required" name="billinglName" value={billingInputs.billinglName} id="billing-last-name" placeholder="Last name" />
                                 </div>
                                 <div className="form-group col-lg-3 col-12 mb-3 ">
-                                    <label htmlFor="validationCustom04">Place</label>
-                                    <input required type="text" onChange={handleBillingChange} disabled={disable} className="form-control required" name="billingplace" value={billingInputs.billingplace} id="validationCustom04" placeholder="Place" />
+                                    <label htmlFor="billing-place">Place</label>
+                                    <input required type="text" onChange={handleBillingChange} disabled={disable} className="form-control required" name="billingplace" value={billingInputs.billingplace} id="billing-place" placeholder="Place" />
                                 </div>
                                 <div className="form-group col-lg-3 col-12 mb-3 ">
-                                    <label htmlFor="validationCustom04">District</label>
+                                    <label htmlFor="billing-district">District</label>
 
-                                    <select required onChange={handleBillingChange} disabled={disable} value={billingInputs.billingdistrict} name="billingdistrict" className="form-control required">
+                                    <select id="billing-district" required onChange={handleBillingChange} disabled={disable} value={billingInputs.billingdistrict} name="billingdistrict" className="form-control required">
                                         <option className='dropdown-item' value="" muted disabled={true}>-Select-</option>
                                         <option className="dropdown-item" value="Ernakulam">Ernakulam</option>
                                         <option className="dropdown-item" value="Thrissur">Thrissur</option>
@@ -193,16 +195,16 @@ function Personaldetails() {
 
                             <div className="row mb-3">
                                 <div className="form-group col-lg-6 col-12">
-                                    <label htmlFor="inputEmail4">Phone Number</label>
-                                    <input required type="tel" onChange={handleBillingChange} disabled={disable} className="form-control required" name="billingphone" value={billingInputs.billingphone} id="inputPhone" placeholder="Phone No." />
+                                    <label htmlFor="billing-phone">Phone Number</label>
+                                    <input required type="tel" onChange={handleBillingChange} disabled={disable} className="form-control required" name="billingphone" value={billingInputs.billingphone} id="billing-phone" placeholder="Phone No." />
                                 </div>
                                 <div className="form-group col-lg-6 col-12">
-                                    <label htmlFor="inputEmail4">Email</label>
-                                    <input required type="email" onChange={handleBillingChange} disabled={disable} className="form-control required" name="billingemail" value={billingInputs.billingemail} id="inputEmail4" placeholder="Email" />
+                                    <label htmlFor="billing-email">Email</label>
+                                    <input required type="email" onChange={handleBillingChange} disabled={disable} className="form-control required" name="billingemail" value={billingInputs.billingemail} id="billing-email" placeholder="Email" />
                                 </div>
                             </div>
 
-                            <button className="btn btn-outline-danger btn-sm" type="submit">Submit </button>
+                            <button className="booking-primary" type="submit">Continue to requirements</button>
                         </form>
 
                     </div>

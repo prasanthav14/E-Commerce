@@ -5,6 +5,7 @@ import Personaldetails from '../../components/booking/personaldetails/personalde
 import Requirements from '../../components/booking/requirements/requirements';
 import Bookingpayments from '../../components/booking/bookingpayment/bookingpayments';
 import Progresser from "../../components/booking/progresser/progresser.js"
+import './BookingServices.css';
 
 import { bookingStore } from '../../zustand/store';
 
@@ -14,19 +15,18 @@ function BookingServices() {
 
   return (
     <>
-      {/* <React.StrictMode> */}
       <Head />
-      <Progresser />
-       {
-        bookingGlobalState === "personal" ? <Personaldetails /> :
-          bookingGlobalState === "required" ? <Requirements /> :
-            bookingGlobalState === "payment" ? <Bookingpayments /> : null
-      } 
-      {/* <Personaldetails />
-      <Requirements />
-      <Bookingpayments /> */}
+      <main className="event-booking">
+        <Progresser />
+        <div className="container event-booking-content">
+          {
+            bookingGlobalState === "personal" ? <Personaldetails /> :
+              bookingGlobalState === "required" ? <Requirements /> :
+                bookingGlobalState === "payment" ? <Bookingpayments /> : null
+          }
+        </div>
+      </main>
       <Footer />
-      {/* </React.StrictMode> */}
     </>
   );
 }

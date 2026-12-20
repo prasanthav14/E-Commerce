@@ -1,20 +1,50 @@
-/* -------------------booking */
-
-.singleHistoryTableCls {
-    width: 100%;
-    border-style: solid;
-    border-width: 1px;
-    border-radius: 1%;
-}
-
-.singleRowCenter {
-    text-align: center;
-    border-style: solid;
-    border-width: 1px;
-    border-radius: 1%;
-}
-.singleInnerContainerDiv1 {
-    margin: auto;
-    padding: 0;
-    width: 100%
+.booking-history-detail { background: #f5f4f1; color: #17212b; min-height: 70vh; padding-bottom: 5rem; }
+.booking-history-hero { background: #17252d; color: #fff; padding: 4.5rem 0; }
+.booking-history-eyebrow { color: #a52e38; font-size: .73rem; font-weight: 700; letter-spacing: .14em; margin: 0 0 .75rem; text-transform: uppercase; }
+.booking-history-hero .booking-history-eyebrow { color: #f0a3a2; }
+.booking-history-hero h1 { font-size: clamp(2.4rem, 4vw, 4rem); font-weight: 700; letter-spacing: -.05em; }
+.booking-history-hero .container > p:last-child { color: #c7d0d1; font-size: 1.05rem; margin-bottom: 0; }
+.booking-history-content { padding-top: 2rem; }
+.booking-history-back { background: none; border: 0; color: #a32330; font-size: .9rem; font-weight: 700; margin-bottom: 1.5rem; padding: 0; }
+.booking-history-layout { align-items: start; display: grid; gap: 1.25rem; grid-template-columns: minmax(0, 1fr) 340px; }
+.booking-history-card, .booking-history-payment, .booking-history-message { background: #fff; border: 1px solid #e8e7e4; border-radius: .9rem; }
+.booking-history-card { overflow: hidden; }
+.booking-history-card-header { align-items: flex-start; background: #fafaf8; border-bottom: 1px solid #e8e7e4; display: flex; flex-wrap: wrap; gap: 1rem; justify-content: space-between; padding: 1.5rem; }
+.booking-history-card-header > div { min-width: 0; }
+.booking-history-card-header h2, .booking-history-payment h2, .booking-history-message h2 { font-size: 1.65rem; font-weight: 700; letter-spacing: -.03em; margin: 0 0 .5rem; overflow-wrap: anywhere; }
+.booking-history-order { color: #68717b; font-size: .85rem; margin: .25rem 0; overflow-wrap: anywhere; }
+.booking-history-badge { border-radius: 2rem; font-size: .75rem; font-weight: 700; padding: .4rem .75rem; }
+.booking-history-badge.is-paid { background: #e8f3ec; color: #276843; }
+.booking-history-badge.is-failed { background: #fbe9e9; color: #9c2732; }
+.booking-history-card-body, .booking-history-payment { padding: 1.5rem; }
+.booking-history-section + .booking-history-section, .booking-history-addresses, .booking-history-addresses + .booking-history-section { border-top: 1px solid #e9e9e8; margin-top: 1.4rem; padding-top: 1.4rem; }
+.booking-history-section h3 { font-size: 1rem; font-weight: 700; margin-bottom: .75rem; }
+.booking-history-section p { color: #53606a; margin: .25rem 0; overflow-wrap: anywhere; }
+.booking-history-addresses { display: grid; gap: 1.25rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.booking-history-addresses .booking-history-section { border: 0; margin: 0; padding: 0; }
+.booking-history-comments { white-space: pre-wrap; }
+.booking-history-category { margin-top: 1rem; }
+.booking-history-category h4 { color: #a52e38; font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.booking-history-table { width: 100%; }
+.booking-history-table th, .booking-history-table td { border-bottom: 1px solid #eee; padding: .6rem 0; }
+.booking-history-table th:last-child, .booking-history-table td:last-child { text-align: right; }
+.booking-history-payment-type { color: #53606a; font-size: .9rem; margin: 1rem 0; }
+.booking-history-label { color: #68717b; font-size: .8rem; }
+.booking-history-amount { font-size: 1.6rem; font-weight: 700; margin: .2rem 0 1rem; }
+.booking-history-failure, .booking-history-due, .booking-history-error { color: #9c2732; }
+.booking-history-failure p { margin: .25rem 0; overflow-wrap: anywhere; }
+.booking-history-due { font-weight: 700; margin: 1rem 0; }
+.booking-history-payment-ids { border-top: 1px solid #e9e9e8; margin: 1rem 0 0; padding-top: 1rem; }
+.booking-history-payment-ids div + div { margin-top: 1rem; }
+.booking-history-payment-ids dt { color: #68717b; font-size: .8rem; font-weight: 400; }
+.booking-history-payment-ids dd { margin: .25rem 0 0; overflow-wrap: anywhere; }
+.booking-history-message { padding: 2rem; }
+.booking-history-primary { background: #bb303b; border: 0; border-radius: .45rem; color: #fff; font-weight: 700; margin-top: .75rem; padding: .75rem 1rem; }
+.booking-history-primary:hover { background: #982631; }
+.booking-history-detail button:focus-visible { outline: 3px solid #bc5058; outline-offset: 3px; }
+@media (max-width: 991px) { .booking-history-layout { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 575px) {
+    .booking-history-hero { padding: 3rem 0; }
+    .booking-history-addresses { gap: 1.25rem; grid-template-columns: minmax(0, 1fr); }
+    .booking-history-card-header, .booking-history-card-body, .booking-history-payment { padding: 1.25rem; }
 }

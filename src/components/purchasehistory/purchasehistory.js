@@ -1,410 +1,171 @@
 import React, { useState, useEffect } from 'react';
 import './purchasehistory.css';
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams } from 'react-router-dom';
 import axios from 'axios';
-import Loader from "../loader/loader.js";
 import { userStore } from '../../zustand/store';
 
-function Purchsehistory() {
-
-    const [isPurchaseLoaded, setIsPurchaseloaded] = useState(false);
-    const [isPurchaseHistoryEmpty, setIsPurchaseHistoryEmpty] = useState(true);
-
-    const [isBookingLoaded, setIsBookingloaded] = useState(false);
-    const [isBookingHistoryEmpty, setIsBookingHistoryEmpty] = useState(true);
-
-    const [isPurchaseItemsLoaded, setIsPurchaseItemsLoaded] = useState(false);
-
-    const Navigate = useNavigate();
-
-    const userData = userStore(state => state.user.data);
-    const loginState = userStore(state => state.user.loginState);
-
-    const [purchaseData, setPurchaseData] = useState([]);
-    const [purchaseItems, setPurchaseItems] = useState([]);
-
-    const [bookingDetails, setBookingDetails] = useState([]);
-
+function Purchasehistory() {
     const { bookorpurchase } = useParams();
-    const [selector, setSelector] = useState("booking");
-
-    useEffect(() => {
-        setSelector(bookorpurchase);
-        // console.log(bookorpurchase);
-    }, []);
-
-    useEffect(() => {
-
-        const fetchPurchaseHistory = () => {
-            axios({
-                method: 'post',
-                url: `${process.env.REACT_APP_SERVER_URL}/purchasehistory/gethistory`,
-                data: { entrySelect: "email", entry: userData.email },
-                responseType: 'json',
-            })
-                .then((resp) => {
-                    // if (resp.status === 200) {
-                        // console.log("fetched purchase history");
-                        const tempObj = resp.data;
-                        setPurchaseData(prev => [...tempObj])
-                        setIsPurchaseloaded(true); //cm
-                    // }
-                    // else {
-                    //     console.log("error api fetch @ purchase history: ")
-                    //     console.log(resp.status + " : " + resp.statusText)
-                    //     setIsPurchaseloaded(true); //cd
-                    // }
-                })
-                .catch(err => {
-                    console.log("error api fetch @ purchase history: ")
-                    console.log(err)
-                    setIsPurchaseloaded(true); //cm
-                })
-        }
-        if (loginState)
-            fetchPurchaseHistory();
-        else
-            setPurchaseData([]);
-
-    }, [loginState])
-
-
-    useEffect(() => {
-        if (purchaseData.length > 0) {
-            const cartDataRef = [];
-            purchaseData.map(ele => {
-                ele.cart.map(e => {
-                    cartDataRef.push(e.id)
-                    return (null)
-                })
-                return (null)
-            })
-
-            axios({
-                method: 'post',
-                url: `${process.env.REACT_APP_SERVER_URL}/cart/readcart`,
-                data: { ids: [...new Set(cartDataRef)] },
-                responseType: 'json',
-            })
-                .then((resp) => {
-                    // if (resp.status === 200) {
-                    //     console.log("data transfer success @ cart");
-                        // console.log(resp.data);
-                        setPurchaseItems(resp.data)
-                        // setIsPurchaseloaded(true);
-                        setIsPurchaseItemsLoaded(true);
-                    // }
-                    // else {
-                    //     console.log("error api fetch history items: ")
-                    //     console.log(resp.statusText);
-                    //     // setIsPurchaseloaded(true);
-                    //     setIsPurchaseItemsLoaded(true);
-                    // }
-                })
-                .catch(err => {
-                    console.log("error api fetch history items: ");
-                    console.log(err);
-                    // setIsPurchaseloaded(true);
-                    setIsPurchaseItemsLoaded(true);
-                })
-        }
-    }, [purchaseData])
-
-    useEffect(() => {
-        if (purchaseItems.length > 0) {
-            let tempData = [];
-            purchaseData.map(e => {
-                let tempCart = [];
-                e.cart.map(ele => {
-                    tempCart.push(purchaseItems.filter(elem => (elem.refId === ele.id))[0])
-                    return (null);
-                })
-                tempData.push({ ...e, cart: tempCart });
-                return (null);
-            })
-            // console.log(tempData);
-            setPurchaseData([...tempData]);
-            setIsPurchaseItemsLoaded(true);
-        }
-    }, [purchaseItems])
-
-    // console.log(purchaseData)
-    // console.log(purchaseItems)
-    // console.log(bookingDetails)
-
-    useEffect(() => {
-
-        const fetchBookingHistory = () => {
-            axios({
-                method: 'post',
-                url: `${process.env.REACT_APP_SERVER_URL}/purchasehistory/getbookinghistory`,
-                data: { entrySelect: "email", entry: userData.email },
-                responseType: 'json',
-            })
-                .then((resp) => {
-                    // if (resp.status === 200) {
-                    //     console.log("fetched booking history");
-                        const tempObj = resp.data;
-                        setBookingDetails(prev => [...tempObj])
-                        setIsBookingloaded(true);
-                    // }
-                    // else {
-                    //     console.log("error api fetch @ booking history: ")
-                    //     console.log(resp.status + " : " + resp.statusText)
-                    //     setIsBookingloaded(true);
-                    // }
-                })
-                .catch(err => {
-                    console.log("error api fetch @ booking history: ");
-                    console.log(err);
-                    setIsBookingloaded(true);
-                })
-        }
-        if (loginState)
-            fetchBookingHistory();
-        else
-            setBookingDetails([]);
-
-    }, [loginState])
-
-    useEffect(() => {
-        if (purchaseData.length > 0) { setIsPurchaseHistoryEmpty(false); }
-        else { setIsPurchaseHistoryEmpty(true); }
-    }, [purchaseData]);
-
-    useEffect(() => {
-        if (bookingDetails.length > 0) { setIsBookingHistoryEmpty(false); }
-        else { setIsBookingHistoryEmpty(true); }
-    }, [bookingDetails]);
-
-
-    const handleClick = (key) => {
-        Navigate(`/singlehistory/${key}`)
-    }
-
-    return (
-        <>
-
-            <div className="mt-2">
-                <div className=" bg-dark text-center">
-                    <h1 className="text-light">{selector === "purchase" ? "Purchase History" : selector === "booking" ? "Booking History" : null} </h1>
-                </div>
-            </div>
-
-            <div className="bg-light mt-2 d-flex">
-                <div className="col-6 bg-primary" style={{ textAlign: "center" }}>
-                    <button onClick={() => { setSelector("purchase") }} type='button' className='btn btn-sm btn-primary filterBtnCls'>Purchase</button>
-                </div>
-                <div className="col-6 bg-warning" style={{ textAlign: "center" }}>
-                    <button onClick={() => { setSelector("booking") }} type='button' className='btn btn-sm btn-warning filterBtnCls'>Booking</button>
-                </div>
-
-            </div>
-
-            {selector === "booking" ?
-                <>
-                    {loginState &&
-                        <section>
-
-                            {!isBookingLoaded ? <Loader /> :
-
-                                <>
-                                    {/* {!(bookingDetails.length > 0) ? */}
-                                    {isBookingHistoryEmpty ?
-
-                                        <div className="emptyCart">
-                                            <h1>Your booking history is empty!</h1>
-                                            <button onClick={() => { Navigate("/booking") }} className="btm btn-sm btn-primary">Book for an event</button>
-                                        </div>
-                                        :
-                                        <div className="container">
-                                            <div className='row containerDiv'>
-
-                                                {bookingDetails.map((ele, ind) => {
-
-                                                    return (
-                                                        ele.status ?
-
-                                                            <div key={ind} onClick={() => { handleClick(ele.razorpayOrderId) }} className="row historyContainerDiv">
-
-                                                                <small className="bg-success text-light">{`id: ${ele.razorpayOrderId}, dt: ${new Date(ele.date).toLocaleString()}`}</small>
-
-                                                                <div className="col-lg-4 col-md-5 col-6">
-                                                                    <div className="historyInnerContainer">
-                                                                        <h6><strong>{ele.bookingData.bookingItems.eventName}</strong></h6>
-                                                                        <h6><small>{`Date: ${ele.bookingData.bookingItems.eventDate}`}</small></h6>
-                                                                        <h6><small>{`Time: ${ele.bookingData.bookingItems.eventTime}`}</small></h6>
-                                                                    </div>
-                                                                </div>
-
-                                                                <div className="col-lg-4 col-md-5 col-6">
-                                                                    <div className="historyInnerContainer">
-                                                                        <h6><small className="fw-bold muted">{`${ele.paymentType}`}</small></h6>
-                                                                        <h6><small className="text-success">{`Status: payment_success`}</small></h6>
-                                                                        <h6><small className="bookingHistoryPriceTag">Total: {`Rs. ${ele.amount}/-`}</small></h6>
-                                                                    </div>
-                                                                </div>
-
-                                                            </div>
-
-                                                            :
-
-                                                            <div key={ind} onClick={() => { handleClick(ele.order_id) }} className="row historyContainerDiv">
-
-                                                                <small className="bg-danger text-light">{`id: ${ele.order_id}, Dt: ${new Date(ele.date).toLocaleString()}`}</small>
-
-                                                                <div className="col-lg-4 col-md-5 col-6">
-                                                                    <div className="historyInnerContainer">
-                                                                        <h6><strong>{ele.bookingData.bookingItems.eventName}</strong></h6>
-                                                                        <h6><small>{`Date: ${ele.bookingData.bookingItems.eventDate}`}</small></h6>
-                                                                        <h6><small>{`Time: ${ele.bookingData.bookingItems.eventTime}`}</small></h6>
-                                                                    </div>
-                                                                </div>
-
-                                                                <div className="col-lg-4 col-md-5 col-6">
-                                                                    <div className="historyInnerContainer">
-                                                                        <h6><small className="fw-bold muted">{`${ele.paymentType}`}</small></h6>
-                                                                        <h6><small className="text-danger">{`Status: ${ele.reason}`}</small></h6>
-                                                                        {/* <h6><small>{`Description: ${ele.description}`}</small></h6> */}
-                                                                        <h6><small className="bookingHistoryPriceTag">{`Amount: ${ele.amount}/-`}</small></h6>
-                                                                    </div>
-                                                                </div>
-
-                                                            </div>
-                                                    )
-                                                })
-                                                }
-                                            </div>
-                                        </div>
-                                    }
-                                </>
-                            }
-                        </section >
-                    }
-
-                </>
-
-                : selector === "purchase" ?
-                    <>
-                        {
-                            loginState &&
-
-                            <section>
-                                {!isPurchaseLoaded ? <Loader /> :
-
-                                    <>
-                                        {isPurchaseHistoryEmpty ?
-
-                                            <div className="emptyCart">
-                                                <h1>Your purchase history is empty!</h1>
-                                                <button onClick={() => { Navigate("/rent") }} className="btm btn-sm btn-primary">Go Shopping</button>
-                                            </div>
-                                            :
-                                            <div className="container">
-                                                <div className="row containerDiv">
-
-                                                    {purchaseData.map((ele, ind) => {
-
-                                                        return (ele.status ?
-
-                                                            <div key={ind} className="row innerContainerDiv1">
-
-                                                                <small className="bg-success text-light mt-1">{`OrderID: ${ele.razorpayOrderId},  Date: ${new Date(ele.date).toLocaleString()}`}</small>
-                                                                {
-                                                                    isPurchaseItemsLoaded &&
-                                                                    <>
-
-                                                                        {ele.cart.map((Item, index) => {
-                                                                            return (
-                                                                                <div key={index} className="row bg-light innerContainerDiv2" >
-
-                                                                                    <div className="col-lg-3 col-md-3 col-6 historyImgDiv ">
-                                                                                        <img className="img-thumbnail" style={{ height: "100%" }} alt={Item.modelName} src={Item.imageUrl} />
-                                                                                    </div>
-
-                                                                                    <div className="col-lg-4 col-md-4 col-6">
-                                                                                        <div className="row">
-                                                                                            <h5>{`${Item.brand} - ${Item.modelName}`}</h5>
-                                                                                            <h6>{`Catergory: ${Item.subCategory}`}</h6>
-                                                                                        </div>
-
-                                                                                    </div>
-                                                                                    {(index === 0) &&
-                                                                                        <div className="col-lg-5 col-md-5 col-12">
-                                                                                            <div className="row">
-                                                                                                <small className="fw-bold muted">{`${ele.paymentType}`}</small>
-                                                                                                <small className="text-success">{`Status: payment_success`}</small>
-                                                                                                <small className="historyPriceTag">{`Total: Rs.${ele.amount}/-`}</small>
-                                                                                            </div>
-                                                                                        </div>
-                                                                                    }
-
-                                                                                </div>
-                                                                            )
-                                                                        })}
-                                                                    </>
-                                                                }
-                                                            </div>
-                                                            :
-                                                            <div key={ind} className="row innerContainerDiv1">
-
-                                                                <small className="bg-danger text-light mt-1">{`OrderID: ${ele.order_id},  Date: ${new Date(ele.date).toLocaleString()}`}</small>
-                                                                {
-                                                                    isPurchaseItemsLoaded &&
-                                                                    <>
-
-                                                                        {ele.cart.map((Item, index) => {
-                                                                            return (
-                                                                                <div key={index} className="row bg-light innerContainerDiv2" >
-
-                                                                                    <div className="col-lg-3 col-md-3 col-6 historyImgDiv ">
-                                                                                        <img className="img-thumbnail" style={{ height: "100%" }} alt={Item.modelName} src={Item.imageUrl} />
-                                                                                    </div>
-
-                                                                                    <div className="col-lg-4 col-md-4 col-6">
-                                                                                        <div className="row">
-                                                                                            <h5>{`${Item.brand} - ${Item.modelName}`}</h5>
-                                                                                            <h6>{`Catergory: ${Item.subCategory}`}</h6>
-                                                                                        </div>
-
-                                                                                    </div>
-                                                                                    {(index === 0) &&
-                                                                                        <div className="col-lg-5 col-md-5 col-12">
-                                                                                            <div className="row">
-                                                                                                <small className="fw-bold muted">{`type: ${ele.paymentType}`}</small>
-                                                                                                <small className="text-danger">{`Status: ${ele.reason}`}</small>
-                                                                                                <small>{`Description: ${ele.description}`}</small>
-                                                                                                <small className="historyPriceTag">{`Total: Rs.${ele.amount}/-`}</small>
-                                                                                            </div>
-                                                                                        </div>
-                                                                                    }
-
-
-                                                                                </div>
-                                                                            )
-                                                                        })}
-                                                                    </>
-                                                                }
-                                                            </div>
-                                                        )
-                                                    })
-                                                    }
-
-                                                </div>
-                                            </div>
-
-                                        }
-                                    </>
-
-                                }
-                            </section >
-                        }
-
-                    </> : null
-            }
-
-        </>
-    )
+    const selector = bookorpurchase === 'purchase' ? 'purchase' : 'booking';
+    return <HistoryContent key={selector} selector={selector} />;
 }
 
-export default Purchsehistory;
+function HistoryContent({ selector }) {
+    const navigate = useNavigate();
+    const isPurchase = selector === 'purchase';
+    const email = userStore(state => state.user.data.email);
+    const loginState = userStore(state => state.user.loginState);
+    const [records, setRecords] = useState([]);
+    const [items, setItems] = useState([]);
+    const [loadState, setLoadState] = useState('loading');
+    const [itemError, setItemError] = useState(false);
+    const [retry, setRetry] = useState(0);
+
+    useEffect(() => {
+        let active = true;
+        setRecords([]);
+        setItems([]);
+        setItemError(false);
+        setLoadState('loading');
+        if (!loginState) return () => { active = false; };
+
+        async function fetchHistory() {
+            let history;
+            try {
+                const response = await axios({
+                    method: 'post',
+                    url: `${process.env.REACT_APP_SERVER_URL}/purchasehistory/${selector === 'purchase' ? 'gethistory' : 'getbookinghistory'}`,
+                    data: { entrySelect: 'email', entry: email },
+                    withCredentials: true,
+                    responseType: 'json'
+                });
+                if (!active) return;
+                history = response.data;
+                setRecords(history);
+            } catch (error) {
+                if (!active) return;
+                console.error('Could not load payment history:', error);
+                setLoadState('error');
+                return;
+            }
+
+            if (selector === 'purchase' && history.length > 0) {
+                const ids = [...new Set(history.reduce((all, record) => all.concat(record.cart.map(item => item.id)), []))];
+                if (ids.length > 0) {
+                    try {
+                        const response = await axios({
+                            method: 'post',
+                            url: `${process.env.REACT_APP_SERVER_URL}/cart/readcart`,
+                            data: { ids },
+                            responseType: 'json'
+                        });
+                        if (!active) return;
+                        setItems(response.data);
+                    } catch (error) {
+                        if (!active) return;
+                        console.error('Could not load history item details:', error);
+                        setItemError(true);
+                    }
+                }
+            }
+            if (active) setLoadState('loaded');
+        }
+
+        fetchHistory();
+        return () => { active = false; };
+    }, [selector, loginState, email, retry]);
+
+    const title = isPurchase ? 'Purchase History' : 'Booking History';
+
+    return (
+        <main className="payment-history">
+            <header className="payment-history-hero">
+                <div className="container">
+                    <p className="payment-history-eyebrow">Your activity</p>
+                    <h1>{title}</h1>
+                    <p>Your equipment rentals, event bookings and payment details in one place.</p>
+                </div>
+            </header>
+            <div className="container payment-history-content">
+                <nav className="payment-history-filters" aria-label="History type">
+                    <button type="button" className={`payment-history-filter${isPurchase ? ' is-active' : ''}`} aria-pressed={isPurchase} onClick={() => navigate('/history/purchase')}>Purchase</button>
+                    <button type="button" className={`payment-history-filter${!isPurchase ? ' is-active' : ''}`} aria-pressed={!isPurchase} onClick={() => navigate('/history/booking')}>Booking</button>
+                </nav>
+                {!loginState ?
+                    <section className="payment-history-message">
+                        <h2>Your history is just a sign-in away.</h2>
+                        <p>Sign in to view your rentals, bookings and payments.</p>
+                        <button type="button" className="payment-history-primary" onClick={() => navigate('/login')}>Sign in</button>
+                    </section>
+                    : loadState === 'loading' ? <p className="payment-history-message" role="status">Loading your history...</p>
+                        : loadState === 'error' ?
+                            <div className="payment-history-message">
+                                <p role="alert">Could not load your history. Please try again.</p>
+                                <button type="button" className="payment-history-primary" onClick={() => setRetry(value => value + 1)}>Try again</button>
+                            </div>
+                            : records.length === 0 ?
+                                <section className="payment-history-message">
+                                    <p className="payment-history-eyebrow">A fresh start</p>
+                                    <h2>{isPurchase ? 'No purchases yet.' : 'No bookings yet.'}</h2>
+                                    <p>{isPurchase ? 'Find the right equipment for your next event.' : 'Bring your next event to life with us.'}</p>
+                                    <button type="button" className="payment-history-primary" onClick={() => navigate(isPurchase ? '/rent' : '/booking')}>{isPurchase ? 'Browse equipment' : 'Book an event'}</button>
+                                </section>
+                                : <>
+                                    <div className="payment-history-heading">
+                                        <div><p className="payment-history-eyebrow">Past activity</p><h2>{isPurchase ? 'Your rentals' : 'Your events'}</h2></div>
+                                        <p>{records.length} {records.length === 1 ? 'record' : 'records'}</p>
+                                    </div>
+                                    {itemError && <p className="payment-history-item-error" role="alert">Equipment details could not be loaded. Your payment records are shown below.</p>}
+                                    <div className="payment-history-list">
+                                        {records.map((record, index) => {
+                                            const orderId = record.status ? record.razorpayOrderId : record.order_id;
+                                            return (
+                                                <article className="payment-history-card" key={`${orderId}-${index}`}>
+                                                    <header className="payment-history-card-header">
+                                                        <div className="payment-history-order">
+                                                            <span className="payment-history-label">Order ID</span>
+                                                            <h3>{orderId}</h3>
+                                                            <time dateTime={new Date(record.date).toISOString()}>{new Date(record.date).toLocaleString()}</time>
+                                                        </div>
+                                                        <span className={`payment-history-badge ${record.status ? 'is-paid' : 'is-failed'}`}>{record.status ? 'Payment successful' : 'Payment failed'}</span>
+                                                    </header>
+                                                    <div className="payment-history-card-body">
+                                                        <div className="payment-history-details">
+                                                            {isPurchase ? record.cart.map((entry, itemIndex) => {
+                                                                const item = items.find(product => product.refId === entry.id);
+                                                                return (
+                                                                    <div className="payment-history-item" key={`${entry.id}-${itemIndex}`}>
+                                                                        {item && <img src={item.imageUrl} alt="" />}
+                                                                        <div>
+                                                                            <p className="payment-history-item-category">{item ? item.subCategory : 'Equipment details unavailable'}</p>
+                                                                            <h4>{item ? `${item.brand} - ${item.modelName}` : `Item ${entry.id}`}</h4>
+                                                                            <p className="payment-history-quantity">Quantity: {entry.qty}</p>
+                                                                        </div>
+                                                                    </div>
+                                                                );
+                                                            }) :
+                                                                <div className="payment-history-event">
+                                                                    <p className="payment-history-item-category">Event booking</p>
+                                                                    <h4>{record.bookingData.bookingItems.eventName}</h4>
+                                                                    <p>{record.bookingData.bookingItems.eventDate} <span aria-hidden="true">&middot;</span> {record.bookingData.bookingItems.eventTime}</p>
+                                                                    <button type="button" className="payment-history-link" onClick={() => navigate(`/singlehistory/${orderId}`)}>View booking details <span aria-hidden="true">&rarr;</span></button>
+                                                                </div>}
+                                                        </div>
+                                                        <div className="payment-history-payment">
+                                                            <p className="payment-history-payment-type">{record.paymentType}</p>
+                                                            <span className="payment-history-label">{record.status ? 'Amount paid' : 'Attempted amount'}</span>
+                                                            <p className="payment-history-amount">{`Rs. ${record.amount}/-`}</p>
+                                                            {!record.status && <p className="payment-history-failure">{record.description || record.reason}</p>}
+                                                        </div>
+                                                    </div>
+                                                </article>
+                                            );
+                                        })}
+                                    </div>
+                                </>}
+            </div>
+        </main>
+    );
+}
+
+export default Purchasehistory;

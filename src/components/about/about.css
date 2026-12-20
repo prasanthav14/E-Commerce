@@ -1,47 +1,22 @@
-.abtImg {
-    height: 15rem;
-    margin: auto;
-    /* margin-top: 2rem; */
-}
-
-.visionDiv {
-    background-color: rgba(253, 89, 1, 1);
-    margin: auto;
-    height: 27rem;
-    width: 19rem;
-    margin-top: 5px;
-    padding: 5px;
-    border-radius: 2%;
-}
-
-.missionDiv {
-    background-color: rgba(247, 129, 4, 1);
-    margin: auto;
-    height: 27rem;
-    width: 19rem;
-    margin-top: 5px;
-    padding: 5px;
-    border-radius: 2%;
-}
-
-.valueDiv {
-    background-color: rgba(250, 171, 54, 1);
-    margin: auto;
-    height: 27rem;
-    width: 19rem;
-    margin-top: 5px;
-    padding: 5px;
-    border-radius: 2%;
-}
-.valueCardCls{
-    width: 18rem;
-    height: 25rem;
-    margin:auto;
-}
-.aboutFilterBtnCls {
-    border-radius: 0;
-    padding: .3rem;
-    margin: auto;
-    margin-top: .5rem;
-    margin-bottom: .5rem;
-}
+.about-page { background: #f5f4f1; color: #17212b; min-height: 70vh; padding-bottom: 5rem; }
+.about-hero { background: #17252d; color: #fff; padding: 4.5rem 0; }
+.about-eyebrow { color: #a52e38; font-size: .73rem; font-weight: 700; letter-spacing: .14em; margin: 0 0 .75rem; text-transform: uppercase; }
+.about-hero .about-eyebrow { color: #f0a3a2; }
+.about-hero h1 { font-size: clamp(2.4rem, 4vw, 4rem); font-weight: 700; letter-spacing: -.05em; }
+.about-hero .container > p:last-child { color: #c7d0d1; font-size: 1.05rem; margin-bottom: 0; }
+.about-content { padding-top: 3rem; }
+.about-heading h2 { font-size: 1.8rem; font-weight: 700; letter-spacing: -.03em; margin-bottom: 1.5rem; }
+.about-grid { display: grid; gap: 1.25rem; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.about-card { background: #fff; border: 1px solid #e8e7e4; border-radius: .9rem; overflow: hidden; }
+.about-card-image { align-items: center; background: #ebe9e5; display: flex; height: 210px; justify-content: center; padding: 1.5rem; }
+.about-card-image img { height: 100%; max-width: 100%; object-fit: contain; }
+.about-card-body { padding: 1.5rem; }
+.about-card-number { color: #a52e38; font-size: .75rem; font-weight: 700; letter-spacing: .1em; margin-bottom: .5rem; }
+.about-card h3 { font-size: 1.3rem; font-weight: 700; letter-spacing: -.02em; }
+.about-card-body > p:last-child, .about-card ul { color: #68717b; line-height: 1.65; margin-bottom: 0; }
+.about-card ul { padding-left: 1.2rem; }
+.about-credit { border-top: 1px solid #e1e1dd; color: #68717b; display: flex; flex-wrap: wrap; gap: .5rem 1rem; margin-top: 3rem; padding-top: 1.5rem; }
+.about-credit button { background: none; border: 0; color: #a32330; font-weight: 700; overflow-wrap: anywhere; padding: 0; text-align: left; }
+.about-page button:focus-visible { outline: 3px solid #bc5058; outline-offset: 3px; }
+@media (max-width: 767px) { .about-grid { grid-template-columns: 1fr; } }
+@media (max-width: 575px) { .about-hero { padding: 3rem 0; } .about-content { padding-top: 2rem; } }

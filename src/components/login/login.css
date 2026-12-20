@@ -1,4 +1,15 @@
-.loginContainer{
-    margin: auto;
-    max-width: 25rem;
-}
+.sign-in-page { background: #f5f4f1; color: #17212b; min-height: 70vh; padding-bottom: 5rem; }
+.sign-in-hero { background: #17252d; color: #fff; padding: 4.5rem 0; }
+.sign-in-eyebrow { color: #a52e38; font-size: .73rem; font-weight: 700; letter-spacing: .14em; margin: 0 0 .75rem; text-transform: uppercase; }
+.sign-in-hero .sign-in-eyebrow { color: #f0a3a2; }
+.sign-in-hero h1 { font-size: clamp(2.4rem, 4vw, 4rem); font-weight: 700; letter-spacing: -.05em; }
+.sign-in-hero .container > p:last-child { color: #c7d0d1; font-size: 1.05rem; margin-bottom: 0; }
+.sign-in-content { padding-top: 3rem; }
+.sign-in-card { background: #fff; border: 1px solid #e8e7e4; border-radius: .9rem; margin: 0 auto; max-width: 460px; padding: 2rem; text-align: center; }
+.sign-in-card h2 { font-size: 1.8rem; font-weight: 700; letter-spacing: -.03em; }
+.sign-in-card > p:not(.sign-in-eyebrow) { color: #68717b; line-height: 1.5; margin: .75rem 0 1.5rem; }
+.sign-in-card img { display: block; height: auto; margin: 0 auto 1.5rem; max-height: 200px; max-width: 100%; object-fit: contain; }
+.sign-in-card button { background: #bb303b; border: 0; border-radius: .45rem; color: #fff; font-weight: 700; padding: .8rem 1rem; width: 100%; }
+.sign-in-card button:hover { background: #982631; }
+.sign-in-card button:focus-visible { outline: 3px solid #bc5058; outline-offset: 3px; }
+@media (max-width: 575px) { .sign-in-hero { padding: 3rem 0; } .sign-in-content { padding-top: 2rem; } .sign-in-card { padding: 1.5rem; } }

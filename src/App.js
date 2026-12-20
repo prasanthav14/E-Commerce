@@ -29,6 +29,8 @@ function App() {
   const logOutUser = userStore(state => state.logOutUser);
 
   useEffect(() => {
+    const notifyLogin = sessionStorage.getItem('loginPending') === 'true';
+    sessionStorage.removeItem('loginPending');
 
     const fetchUser = () => {
       axios({
@@ -42,7 +44,7 @@ function App() {
             // console.log("success")
             logInUser(true, resp.data);
             // console.log(resp.data)
-            toast.success(`${resp.data.fName} logged-in`);
+            if (notifyLogin) toast.success(`${resp.data.fName} logged-in`);
           // }
         })
         .catch(err => {

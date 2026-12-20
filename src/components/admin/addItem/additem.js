@@ -10,7 +10,7 @@ import axios from 'axios';
 import storage from "../../../firebaseconfig.js";
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import Loader from "../../loader/loader.js";
-import { adminStore, userStore } from '../../../zustand/store';
+import { userStore } from '../../../zustand/store';
 
 
 function AddItem() {
@@ -27,10 +27,6 @@ function AddItem() {
     const [isUploaded, setIsuploaded] = useState(false);
 
     const clearRef = useRef();
-
-    // const setAdminGlobalState = adminStore(state => state.setAdminGlobalState);
-    const adminGlobalState = adminStore(state => state.adminGlobalState);
-
 
     function handleType(event) {
         const { name, value } = event.target;
@@ -113,6 +109,7 @@ function AddItem() {
             method: 'post',
             url: `${process.env.REACT_APP_SERVER_URL}/item/additem`,
             data: { ...fields, ...check },
+            withCredentials: true,
             responseType: 'json',
         })
             .then((resp) => {
@@ -151,10 +148,10 @@ function AddItem() {
                 <div className='container'>
                     <div className='row m-1'>
 
-                        <form className="bg-light p-4" onSubmit={handleSubmit}>
+                        <form className="admin-card bg-light p-4" onSubmit={handleSubmit}>
 
                             <div className="row my-1 text-left">
-                                <h2>{adminGlobalState}</h2>
+                                <h2>Add item</h2>
                                 <hr />
                             </div>
 
@@ -166,15 +163,15 @@ function AddItem() {
                                         <div>
                                             <div className="form-check form-check-inline">
                                                 <input onChange={handleCheckbox} className="form-check-input" defaultChecked type="radio" name="inlineRadioOptions" id="PaSystem" />
-                                                <label className="form-check-label" htmlFor="inlineRadio1">PaSystem</label>
+                                                <label className="form-check-label" htmlFor="PaSystem">PA System</label>
                                             </div>
                                             <div className="form-check form-check-inline">
                                                 <input onChange={handleCheckbox} className="form-check-input" type="radio" name="inlineRadioOptions" id="Illuminary" />
-                                                <label className="form-check-label" htmlFor="inlineRadio2">Illuminary</label>
+                                                <label className="form-check-label" htmlFor="Illuminary">Illumination</label>
                                             </div>
                                             <div className="form-check form-check-inline">
                                                 <input onChange={handleCheckbox} className="form-check-input" type="radio" name="inlineRadioOptions" id="PowerSystem" />
-                                                <label className="form-check-label" htmlFor="inlineRadio3">Power System</label>
+                                                <label className="form-check-label" htmlFor="PowerSystem">Power System</label>
                                             </div>
                                         </div>
 
@@ -210,8 +207,8 @@ function AddItem() {
                                     </div>
 
                                     <div className="form-group mb-3">
-                                        <label htmlFor="Breif">Breif</label>
-                                        <textarea type="text" required name="Breif" value={fields.Breif} onChange={handleType} className="form-control" id="Breif" placeholder="Breif about item..." />
+                                        <label htmlFor="Breif">Description</label>
+                                        <textarea required name="Breif" value={fields.Breif} onChange={handleType} className="form-control" id="Breif" placeholder="Describe the item..." />
                                     </div>
 
                                     <div className="form-group mb-3">
@@ -248,7 +245,7 @@ function AddItem() {
                                     </div>
 
                                     <div className="form-group mb-4">
-                                        <button type="submit" className="btn btn-sm btn-danger">Add to List</button>
+                                        <button type="submit" className="btn btn-primary">Add item</button>
                                     </div>
                                 </div>
                             </div>

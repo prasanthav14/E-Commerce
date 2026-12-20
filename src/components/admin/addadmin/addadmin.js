@@ -1,182 +1,124 @@
 import React, { useState } from 'react';
-import './addadmin.css';
 import axios from 'axios';
-import Loader from "../../loader/loader.js";
-import { adminStore } from '../../../zustand/store';
-
 import { toast } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
 
 function AddAdmin() {
-
     const [email, setEmail] = useState("");
-    const [selectedUser, setSelectedUser] = useState([]);
-    const [isUserExist, setIsUserExist] = useState(false);
-    const [isLoaded, setIsLoaded] = useState(true);
+    const [selectedUser, setSelectedUser] = useState(null);
+    const [searchState, setSearchState] = useState("idle");
     const [entrySelect, setEntrySelect] = useState("fName");
     const [entry, setEntry] = useState("");
+    const [isSaving, setIsSaving] = useState(false);
 
-    const adminGlobalState = adminStore(state => state.adminGlobalState);
-
-    const handleSubmit = (event) => {
-
+    const handleSubmit = async (event) => {
         event.preventDefault();
-        setIsLoaded(false);
+        setSearchState("loading");
+        setSelectedUser(null);
         setEntrySelect("fName");
-        setEmail(event.target[0].value);
+        setEntry("");
+        try {
+            const response = await axios({
+                method: 'post',
+                url: `${process.env.REACT_APP_SERVER_URL}/auth/admin`,
+                data: { emailId: email },
+                withCredentials: true,
+                responseType: 'json'
+            });
+            setSelectedUser(response.data.user);
+            setSearchState(response.data.user ? "found" : "empty");
+        } catch (error) {
+            console.error("Error fetching user:", error);
+            setSearchState("error");
+        }
+    };
 
-        axios({
-            method: 'post',
-            url: `${process.env.REACT_APP_SERVER_URL}/auth/admin`,
-            data: { emailId: email },
-            responseType: 'json',
-        })
-            .then((resp) => {
-                // if (resp.status === 200) {
-                // console.log(resp.data);
-                // console.log("data transfer success");
-                if (resp.data.user) {
-                    setSelectedUser(resp.data.user);
-                    setIsLoaded(true);
-                    setIsUserExist(true);
-                }
-                else {
-                    setSelectedUser("");
-                    setIsUserExist(false);
-                    setIsLoaded(true);
-                    toast.error("User not found!");
-                }
-                // }
-                // else {
-                //     console.log(resp.status + " : " + resp.statusText);
-                //     setIsUserExist(false);
-                //     setIsLoaded(true);
-                //     setEmail("");
-                // }
-            })
-            .catch(err => {
-                console.log("error fetching user: ")
-                console.log(err)
-                setIsUserExist(false);
-                setIsLoaded(true);
-                setEmail("");
-            })
-    }
+    const handleFieldChange = (event) => {
+        const field = event.target.value;
+        setEntrySelect(field);
+        setEntry(field === "isAdmin" ? selectedUser.isAdmin === true : "");
+    };
 
-    const handleUpdate = () => {
-
-        axios({
-            method: 'patch',
-            url: `${process.env.REACT_APP_SERVER_URL}/auth/admin`,
-            data: { email: email, entrySelect: entrySelect, entry: entry },
-            responseType: 'json',
-        })
-            .then((resp) => {
-                // if (resp.status === 200) {
-                // console.log(resp.data);
-                // console.log("data transfer success");
-                toast.success("User updated");
-                setEntry("")
-                // }
-                // else {
-                //     console.log(resp.status + " : " + resp.statusText)
-                // }
-            })
-            .catch(err => {
-                toast.error("Error updating user");
-                console.log("error adding admin: ");
-                console.log(err);
-            })
-    }
+    const handleUpdate = async () => {
+        setIsSaving(true);
+        try {
+            await axios({
+                method: 'patch',
+                url: `${process.env.REACT_APP_SERVER_URL}/auth/admin`,
+                data: { email: selectedUser.email, entrySelect, entry },
+                withCredentials: true,
+                responseType: 'json'
+            });
+            setSelectedUser(previous => ({ ...previous, [entrySelect]: entry }));
+            toast.success("User updated");
+            if (entrySelect !== "isAdmin") setEntry("");
+        } catch (error) {
+            console.error("Error updating user:", error);
+            toast.error("Error updating user");
+        } finally {
+            setIsSaving(false);
+        }
+    };
 
     return (
-        <>
-            <div className='container upadeteUserContainer'>
-                <div className="row my-1 bg-light p-2">
+        <div className="container">
+            <section className="admin-card">
+                <h2>Edit user</h2>
+                <p className="text-muted">Find a user by email to update their details or admin access.</p>
+                <form onSubmit={handleSubmit} className="col-lg-6 col-md-8">
+                    <label htmlFor="admin-user-email">User email</label>
+                    <input required onChange={event => setEmail(event.target.value)} value={email}
+                        type="email" className="form-control" id="admin-user-email" placeholder="name@example.com" />
+                    <button disabled={searchState === "loading"} type="submit" className="btn btn-primary mt-3">
+                        {searchState === "loading" ? "Searching..." : "Find user"}
+                    </button>
+                </form>
 
-                    <div className="row my-1 text-left">
-                        <h2>{adminGlobalState}</h2>
-                        <hr />
+                {searchState === "loading" && <p className="admin-empty" role="status">Searching for user...</p>}
+                {searchState === "empty" && <p className="admin-empty" role="status">No user found for that email.</p>}
+                {searchState === "error" && <p className="alert alert-danger mt-3" role="alert">Could not load the user. Please try again.</p>}
+
+                {selectedUser && <div className="col-lg-8 mt-4">
+                    <h3>User details</h3>
+                    <div className="admin-table-wrap" role="region" aria-label="User details table" tabIndex={0}>
+                        <table className="admin-table">
+                            <thead><tr><th>First name</th><th>Last name</th><th>Email</th><th>Admin</th></tr></thead>
+                            <tbody><tr>
+                                <td>{selectedUser.fName}</td><td>{selectedUser.lName}</td>
+                                <td>{selectedUser.email}</td><td>{selectedUser.isAdmin ? "Yes" : "No"}</td>
+                            </tr></tbody>
+                        </table>
                     </div>
-
-                    <div className="col-lg-6 col-md-8 col-12">
-
-                        <form onSubmit={handleSubmit}>
-                            <label htmlFor="add admin">User email</label>
-                            <div className="form-group mb-3">
-                                <input required onChange={(event) => { setEmail(event.target.value) }} value={email} type="email" name="email" className="form-control" id="add admin" placeholder="Enter the user email" />
-                            </div>
-
-                            <div className="form-group mb-4">
-                                <button type="submit" className="btn btn-sm btn-primary">Find User</button>
-                            </div>
-                        </form>
-
-                        {(!isLoaded) ? <Loader /> :
-                            <>
-                                {
-                                    isUserExist &&
-                                    <div className="row">
-
-                                        <table className='updateUserTableCls'>
-                                            <thead>
-                                                <tr>
-                                                    {/* <th className="allUsersRowCenter">Sl.No</th> */}
-                                                    <th className="allUsersRowCenter">F Name</th>
-                                                    <th className="allUsersRowCenter">L Name</th>
-                                                    <th className="allUsersRowCenter">Email</th>
-                                                    <th className="allUsersRowCenter">Adm</th>
-                                                </tr>
-                                            </thead>
-                                            {/* {
-                                                selectedUser.map((user, index) => {
-                                                    return ( */}
-                                            {/* <tbody key={index}> */}
-                                            <tbody>
-                                                <tr>
-                                                    {/* <td className="allUsersRowCenter"><small>{index + 1}</small></td> */}
-                                                    <td className="allUsersRowCenter"><small>{selectedUser.fName}</small></td>
-                                                    <td className="allUsersRowCenter"><small>{selectedUser.lName}</small></td>
-                                                    <td className="allUsersRowCenter"><small>{selectedUser.email}</small></td>
-                                                    <td className="allUsersRowCenter"><small>{selectedUser.isAdmin ? "T" : "F"}</small></td>
-                                                </tr>
-                                            </tbody>
-                                            {/* )
-                                                })
-                                            } */}
-                                        </table>
-
-                                        <div className="row mb-2">
-
-                                            <div className="col-lg-6 col-md-6 col-6 ">
-                                                <select onChange={(event) => { setEntrySelect(event.target.value) }} className="form-select" aria-label="select the entry">
-                                                    <option value='fName'>First Name</option>
-                                                    <option value='lName'>Last Name</option>
-                                                    <option value='imgUrl'>Image URL</option>
-                                                    <option value='isAdmin'>IsAdmin</option>
-                                                </select>
-                                            </div>
-
-                                            <div className="col-lg-6 col-md-6 col-6">
-                                                <input type="text" onChange={(event) => { setEntry(event.target.value) }} value={entry} className="form-control" name="entry" id="entry" placeholder={entrySelect === "isAdmin" ? "true/false" : "Enter the input..."} />
-                                            </div>
-
-                                        </div>
-
-                                        <div className='mb-4'>
-                                            <button onClick={handleUpdate} type="button" className="btn btn-sm btn-danger mb-3">Update</button>
-                                        </div>
-
-                                    </div>
-                                }
-                            </>
-                        }
+                    <div className="row g-3 mt-2">
+                        <div className="col-md-6">
+                            <label htmlFor="admin-user-field">Field to update</label>
+                            <select id="admin-user-field" value={entrySelect} onChange={handleFieldChange} className="form-select">
+                                <option value="fName">First name</option>
+                                <option value="lName">Last name</option>
+                                <option value="imgUrl">Image URL</option>
+                                <option value="isAdmin">Admin access</option>
+                            </select>
+                        </div>
+                        <div className="col-md-6">
+                            {entrySelect === "isAdmin" ?
+                                <div className="form-check form-switch mt-4">
+                                    <input id="admin-access" className="form-check-input" type="checkbox"
+                                        checked={entry === true} onChange={event => setEntry(event.target.checked)} />
+                                    <label className="form-check-label" htmlFor="admin-access">Admin access {entry ? "on" : "off"}</label>
+                                </div> :
+                                <>
+                                    <label htmlFor="admin-user-value">New value</label>
+                                    <input id="admin-user-value" type="text" value={entry} onChange={event => setEntry(event.target.value)}
+                                        className="form-control" placeholder="Enter a new value" />
+                                </>}
+                        </div>
                     </div>
-
-                </div>
-            </div>
-        </>
-    )
+                    <button disabled={isSaving} onClick={handleUpdate} type="button" className="btn btn-primary mt-3">
+                        {isSaving ? "Saving..." : "Save changes"}
+                    </button>
+                </div>}
+            </section>
+        </div>
+    );
 }
 
 export default AddAdmin;

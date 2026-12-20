@@ -3,47 +3,30 @@ import './login.css';
 
 function Login() {
 
+    function handleGoogleLogin() {
+        sessionStorage.setItem('loginPending', 'true');
+        window.open(`${process.env.REACT_APP_SERVER_URL}/auth/google`, "_self");
+    }
+
     return (
-        <>
-            <section className="mt-3 vh-auto">
-                <div className="container loginContainer">
-
-                    <div className="">
-                        <div className="card shadow-2-strong my-5" style={{ borderRadius: "1rem" }}>
-                            <div className="card-body p-5 text-center">
-
-                                <h3 className="my-3">Sign in</h3>
-
-                                <div className="mb-3">
-                                    <img src={`${process.env.REACT_APP_LOGIN_IMG_URL}`}
-                                        className="img-fluid mx-auto" alt="sample" />
-                                </div>
-
-                                {/* <hr className="my-4" />
-                                    
-                                    <div className="form-outline mb-4">
-                                        <input type="email" id="typeEmailX-2" disabled className="form-control form-control" />
-                                        <label className="form-label" htmlFor="typeEmailX-2">Email</label>
-                                    </div>
-
-                                    <div className="form-outline mb-4">
-                                        <input type="password" id="typePasswordX-2" disabled className="form-control form-control" />
-                                        <label className="form-label" htmlFor="typePasswordX-2">Password</label>
-                                    </div>
-
-                                    <button className="btn btn-secondary btn-block" disabled type="button">Login</button>  */}
-
-                                <button onClick={() => { window.open(`${process.env.REACT_APP_SERVER_URL}/auth/google`, "_self") }} className="btn btn-block btn-primary mb-3" style={{ backgroundColor: "#dd4b39" }}><i className="fab fa-google me-2"></i> Sign in with google</button>
-
-                            </div>
-                        </div>
-                    </div>
-
-
+        <main className="sign-in-page">
+            <header className="sign-in-hero">
+                <div className="container">
+                    <p className="sign-in-eyebrow">Your account</p>
+                    <h1>Welcome back.</h1>
+                    <p>Sign in to manage your rentals and event bookings.</p>
                 </div>
-
-            </section>
-        </>
+            </header>
+            <div className="container sign-in-content">
+                <section className="sign-in-card" aria-labelledby="sign-in-heading">
+                    <p className="sign-in-eyebrow">AV Event Solutions</p>
+                    <h2 id="sign-in-heading">Sign in</h2>
+                    <p>Continue with your Google account to get started.</p>
+                    {process.env.REACT_APP_LOGIN_IMG_URL && <img src={process.env.REACT_APP_LOGIN_IMG_URL} alt="" />}
+                    <button type="button" onClick={handleGoogleLogin}>Sign in with Google</button>
+                </section>
+            </div>
+        </main>
     )
 }
 

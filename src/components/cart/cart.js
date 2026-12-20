@@ -2,7 +2,6 @@ import React, { useState, useEffect, useRef } from 'react';
 import './cart.css';
 import { useNavigate } from "react-router-dom";
 import axios from 'axios';
-import Loader from "../loader/loader.js";
 // import GooglePayButton from "@google-pay/button-react";
 import cartCountStore from '../../zustand/store';
 import { userStore } from '../../zustand/store';
@@ -19,7 +18,6 @@ function Cart() {
     const category = ["paSystem", "illuminary", "powerSystem"];
     const [cartRefresh, setcartRefresh] = useState(false);
     const qtyRef = useRef(1);
-    const totalRef = useRef(0);
     const [storageData, setStorageData] = useState([]);
 
     const cartCount = cartCountStore(state => state.cartCount);
@@ -146,14 +144,15 @@ function Cart() {
                 axios({
                     method: "post",
                     url: `${process.env.REACT_APP_SERVER_URL}/pay/orders`,
-                    data: { amount: total }
+                    data: { amount: total, paymentType, cart: storageData },
+                    withCredentials: true
                 }).then(resp => {
                     // console.log(resp);
 
                     const options = {
                         "key": `${process.env.REACT_APP_RAZOR_KEY}`, // Enter the Key ID generated from the Dashboard
-                        "amount": total, // Amount is in currency subunits. Default currency is INR. Hence, 50000 refers to 50000 paise
-                        "currency": "INR",
+                        "amount": resp.data.amount,
+                        "currency": resp.data.currency,
                         "name": "AV Event Solutions",
                         "description": "Payment agianst item rental",
                         "image": `${process.env.PUBLIC_URL}/img/avlogoed.png`,
@@ -184,7 +183,16 @@ function Cart() {
                             await axios({
                                 method: "post",
                                 url: `${process.env.REACT_APP_SERVER_URL}/pay/paymentstatus`,
-                                data: { status: true, ...data, date: new Date().toUTCString(), email: userData.email, cart: storageData, amount: total, paymentType: paymentType }
+                                withCredentials: true,
+                                data: {
+                                    status: true,
+                                    ...data,
+                                    date: new Date().toUTCString(),
+                                    email: userData.email,
+                                    cart: storageData,
+                                    amount: total,
+                                    paymentType
+                                }
                             }).then(response => {
 
                                 alert("Payment Success");
@@ -195,6 +203,9 @@ function Cart() {
                                         localStorage.removeItem("item");
                                     }
                                 });
+                            }).catch(error => {
+                                console.error("Could not save payment status:", error);
+                                toast.error("Payment completed, but its status could not be saved. Contact support before retrying.");
                             })
                         },
                     };
@@ -217,7 +228,16 @@ function Cart() {
                         await axios({
                             method: "post",
                             url: `${process.env.REACT_APP_SERVER_URL}/pay/paymentstatus`,
-                            data: { status: false, ...data, date: new Date().toUTCString(), email: userData.email, cart: storageData, amount: total, paymentType: paymentType }
+                            withCredentials: true,
+                            data: {
+                                status: false,
+                                ...data,
+                                date: new Date().toUTCString(),
+                                email: userData.email,
+                                cart: storageData,
+                                amount: total,
+                                paymentType
+                            }
                         }).then(response => {
                             // console.log(response)
                             alert(`Payment Failed-${data.description}`);
@@ -226,11 +246,18 @@ function Cart() {
                                     // console.log(response)
                                 }
                             });
-
+                        }).catch(error => {
+                            console.error("Could not save failed payment status:", error);
+                            toast.error("Payment failed and its status could not be saved.");
                         })
                     });
 
                     paymentObject.open();
+                }).catch(error => {
+                    console.error("Could not start checkout:", error);
+                    toast.error(error.response && error.response.status === 409
+                        ? "Equipment prices changed. Refresh and review your order."
+                        : "Could not start checkout. Please try again.");
                 })
             }
             else
@@ -258,139 +285,83 @@ function Cart() {
         loadScript(`${process.env.REACT_APP_RAZOR_SCRIPT}`);
     }, []);
 
-    totalRef.current = 0;
-    // purchaseData.current = "";
+    const total = category.reduce((sum, key) =>
+        sum + cartData.filter(item => item[key] === true)
+            .reduce((categoryTotal, item) => categoryTotal + item.quantity * item.price, 0), 0);
+    const labels = { paSystem: "PA systems", illuminary: "Illumination", powerSystem: "Power systems" };
 
     return (
-        <>
-            <section>
-
-                <div className="mt-2">
-                    <div className=" bg-dark text-center">
-                        <h1 className="text-light">Rental Cart</h1>
-                    </div>
+        <main className="rental-cart">
+            <header className="rental-cart-hero">
+                <div className="container">
+                    <p className="rental-cart-eyebrow">Your selection</p>
+                    <h1>Rental cart.</h1>
+                    <p>Review your equipment before you check out.</p>
                 </div>
-
-                {
-                    isCartEmpty ?
-                        <div className="emptyCart">
-                            <h1>Oops! Your cart is Empty</h1>
-                            <button onClick={() => { Navigate("/rent") }} className="btm btn-sm btn-primary">Go Shopping</button>
-                        </div>
-                        :
-
-                        !isLoaded ? <Loader /> :
-
-                            <div className='row m-1 cartBgCls'>
-                                <div className='col-lg-9 col-md-8 col-12'>
-
-                                    {
-                                        category.map((element, ind) => {
-
-                                            return (
-
-                                                <div key={ind} className="row mx-auto my-auto">
-
-                                                    {
-                                                        cartData.filter(ele => (ele[element] === true))
-
-                                                            .map((e, index) => {
-
-                                                                qtyRef.current = e.quantity;
-
-                                                                totalRef.current += (e.quantity * e.price);
-
-                                                                // purchaseData.current += (e.brand + "-" + e.modelName + ",");
-
-                                                                return (
-
-                                                                    <div key={index} className="row mx-auto p-0" >
-
-                                                                        <div className={e.paSystem ? "bg-primary text-light mt-2" : e.illuminary ? "bg-warning mt-2" : e.powerSystem ? "bg-danger text-light mt-2" : ""}>
-                                                                            <h4 className="my-auto"> {index === 0 ? e.paSystem ? "PA Systems" : e.illuminary ? "Illuminaries" : e.powerSystem ? "Power Systems" : null : null}</h4>
-                                                                        </div>
-
-                                                                        <div className='containerDiv bg-light'>
-                                                                            <div onClick={() => { open(e.refId) }} className="col-lg-4 col-md-4 col-4 cartImgDiv ">
-                                                                                <img className="cartImgCls mx-auto my-auto" style={{ height: "100%" }} alt={e.modelName} src={e.imageUrl} />
-                                                                            </div>
-
-                                                                            <div className="col-lg-8 col-md-8 col-8 float-start cartCardDiv">
-
-                                                                                <div className="row">
-                                                                                    <h5 onClick={() => { open(e.refId) }} className="mt-1">{`${e.brand} - ${e.modelName}`}</h5>
-                                                                                    {/* <p className="justify-content-center">{e.breif}</p> */}
-                                                                                    <div className="row my-auto">
-                                                                                        <p className="cartPriceTag mt-1">{`Rs. ${e.price}/-`}</p>
-                                                                                        <button style={{ margin: "auto", width: "fit-content", height: "fit-content" }} onClick={() => { handleDelete(e.refId) }} className='btn btn-sm btn-outline-danger'>Delete</button>
-                                                                                    </div>
-                                                                                    {/* <hr /> */}
-                                                                                </div>
-
-                                                                                <div className="row my-auto">
-                                                                                    <div style={{ width: "fit-content" }} className="my-1">
-                                                                                        <label htmlFor='quantity'>Qty</label>
-                                                                                        <select onChange={(event => { handleQty(e.refId, event); })} value={qtyRef.current} id='quantity'>
-                                                                                            <option>1</option>
-                                                                                            <option>2</option>
-                                                                                            <option>3</option>
-                                                                                            <option>4</option>
-                                                                                            <option>5</option>
-                                                                                            <option>6</option>
-                                                                                            <option>7</option>
-                                                                                            <option>8</option>
-                                                                                            <option>9</option>
-                                                                                            <option>10</option>
-                                                                                        </select>
-                                                                                    </div>
-
-                                                                                    <div style={{ width: "fit-content", margin: "auto" }}>{`Total Rs.${e.price * qtyRef.current}/-`}</div>
-                                                                                </div>
-
-                                                                            </div>
-                                                                        </div>
-                                                                    </div>
-
-                                                                )
-                                                            })
-                                                    }
-
+            </header>
+            <div className="container rental-cart-content">
+                {isCartEmpty ?
+                    <section className="rental-cart-empty">
+                        <p className="rental-cart-eyebrow">Ready when you are</p>
+                        <h2>Your cart is empty.</h2>
+                        <p>Explore our equipment and find the right setup for your event.</p>
+                        <button type="button" className="rental-cart-primary" onClick={() => Navigate("/rent")}>Browse equipment</button>
+                    </section>
+                    : !isLoaded ? <p className="rental-cart-status" role="status">Loading your cart...</p> :
+                    <div className="rental-cart-layout">
+                        <div className="rental-cart-items">
+                            <div className="rental-cart-section-heading">
+                                <div><p className="rental-cart-eyebrow">Your equipment</p><h2>Items in your cart</h2></div>
+                                <button type="button" className="rental-cart-link" onClick={() => Navigate("/rent")}>Continue browsing &rarr;</button>
+                            </div>
+                            {category.map(key => {
+                                const items = cartData.filter(item => item[key] === true);
+                                if (items.length === 0) return null;
+                                return <section className="rental-cart-group" key={key}>
+                                    <h3>{labels[key]}</h3>
+                                    {items.map(item => (
+                                        <article className="rental-cart-item" key={item.refId}>
+                                            <button type="button" className="rental-cart-image" aria-label={`View ${item.brand} ${item.modelName}`} onClick={() => open(item.refId)}>
+                                                <img src={item.imageUrl} alt="" />
+                                            </button>
+                                            <div className="rental-cart-item-content">
+                                                <div className="rental-cart-item-heading">
+                                                    <div>
+                                                        <p className="rental-cart-item-category">{item.subCategory}</p>
+                                                        <h4><button type="button" className="rental-cart-item-title" onClick={() => open(item.refId)}>{item.brand} - {item.modelName}</button></h4>
+                                                        <p className="rental-cart-unit-price">{`Rs. ${item.price}/- each`}</p>
+                                                    </div>
+                                                    <button type="button" className="rental-cart-remove" aria-label={`Remove ${item.brand} ${item.modelName}`} onClick={() => handleDelete(item.refId)}>Remove</button>
                                                 </div>
-
-                                            )
-                                        })
-                                    }
-
-                                </div>
-
-                                <div className='col-lg-3 col-md-4 col-12 mt-2 checkoutCls'>
-
-                                    <div className="row card mx-auto" >
-                                        <div className="card-body">
-                                            <h5 className="card-title">Sub Total</h5>
-                                            <p className="card-text justify-content-center">You can proceed by paying the Total amout or the advance.</p>
-                                            <div>
-                                                <label htmlFor='total'>Total Amount <small className="text-success">{` (*Inc. all taxes)`}</small></label>
-                                                <p id='total' className="priceTag">{`Rs.${totalRef.current}/-`}</p>
-                                                <label htmlFor='advance'>Advance Amount</label>
-                                                <p id="advance" className="priceTag">{`Rs.${totalRef.current * .25}/-`}</p>
-                                                <small className="text-success">{`* In advance payment method, rest of the rent (Rs.${totalRef.current * .75}/-) has to be settled, while returning the items back to the store.`}</small>
-                                                <div className='mt-2'>
-                                                    <button onClick={() => { handleCheckout("Full Payment", totalRef.current, storageData) }} className="btn btn-sm btn-primary">Pay Total</button>
-                                                    <button onClick={() => { handleCheckout("Advance Payment", totalRef.current * .25, storageData) }} className="btn btn-sm btn-primary ms-2 ">Pay Advance</button>
+                                                <div className="rental-cart-item-bottom">
+                                                    <label>Quantity
+                                                        <select aria-label={`Quantity for ${item.brand} ${item.modelName}`} onChange={event => handleQty(item.refId, event)} value={item.quantity}>
+                                                            {Array.from({ length: 10 }, (_, index) => <option key={index + 1} value={index + 1}>{index + 1}</option>)}
+                                                        </select>
+                                                    </label>
+                                                    <div className="rental-cart-line-total"><span>Item total</span><strong>{`Rs. ${item.price * item.quantity}/-`}</strong></div>
                                                 </div>
                                             </div>
-                                        </div>
-                                    </div>
-
-                                </div>
-
+                                        </article>
+                                    ))}
+                                </section>;
+                            })}
+                        </div>
+                        <aside className="rental-cart-summary" aria-label="Order summary">
+                            <p className="rental-cart-eyebrow">Your order</p>
+                            <h2>Order summary</h2>
+                            <p className="rental-cart-summary-intro">Choose to pay the full amount or an advance.</p>
+                            <div className="rental-cart-summary-line"><span>Total <small>(incl. taxes)</small></span><strong>{`Rs. ${total}/-`}</strong></div>
+                            <div className="rental-cart-summary-line"><span>Advance (25%)</span><strong>{`Rs. ${total * .25}/-`}</strong></div>
+                            <p className="rental-cart-summary-note">{`With advance payment, the remaining Rs. ${total * .75}/- is due when you return the items.`}</p>
+                            <div className="rental-cart-actions">
+                                <button type="button" className="rental-cart-primary" onClick={() => handleCheckout("Full Payment", total, storageData)}>Pay total</button>
+                                <button type="button" className="rental-cart-secondary" onClick={() => handleCheckout("Advance Payment", total * .25, storageData)}>Pay advance</button>
                             </div>
-
-                }
-
-            </section >
-        </>
+                        </aside>
+                    </div>}
+            </div>
+        </main>
     )
 }
 

@@ -1,55 +1,44 @@
 import React from 'react';
 import './rentalinfo.css';
-import { useNavigate } from "react-router-dom"
+import { useNavigate } from 'react-router-dom';
+
+const services = [
+    { title: 'PA systems', description: 'Sound equipment for voices, music and every moment in between.', image: 'PA.png', path: 'paSystem', number: '01' },
+    { title: 'Illumination', description: 'Lighting equipment to set the mood for your event.', image: 'illu.png', path: 'illuminary', number: '02' },
+    { title: 'Power systems', description: 'Power equipment to keep your event running.', image: 'power.png', path: 'powerSystem', number: '03' }
+];
 
 function RentalInfo() {
-
-    const Navigate = useNavigate();
+    const navigate = useNavigate();
 
     return (
-        <section>
-
-                <div className=" bg-dark text-center mt-2">
-                    <h1 className="text-light">Rental Services</h1>
-                </div>
-
+        <section className="rental-showcase" aria-labelledby="rental-services-heading">
             <div className="container">
-                <div className="row">
-                    <div className="col-md-4 col-12 paDiv">
-                        <div className="card AvailabilityCard">
-                            <img src={`${process.env.PUBLIC_URL}/img/PA.png`} alt="PA System" className="availabilityLogo" />
-                            <div className="card-body">
-                                <h5 className="card-title text-center">PA Systems</h5>
-                                <p className="card-text text-center">Make use of our the available PA Syastems with us...</p>
-                                <button onClick={() => { Navigate("/availability/paSystem") }} className="btn btn-primary mx-auto">Check Availability </button>
-                            </div>
-                        </div>
+                <div className="rental-showcase-heading">
+                    <div>
+                        <p className="rental-eyebrow">What we offer</p>
+                        <h2 id="rental-services-heading">Find your perfect setup.</h2>
                     </div>
-
-                    <div className="col-md-4 col-12 illuDiv">
-                        <div className="card AvailabilityCardmx-auto">
-                            <img src={`${process.env.PUBLIC_URL}/img/illu.png`} alt="Illumination System" className="availabilityLogo" />
-                            <div className="card-body">
-                                <h5 className="card-title text-center">Illumination</h5>
-                                <p className="card-text text-center">Make use of our the available illuminaries with us...</p>
-                                <button onClick={() => { Navigate("/availability/illuminary") }} className="btn btn-primary mx-auto">Check Availability</button>
+                    <p>Explore our rental equipment for sound, lighting and power.</p>
+                </div>
+                <div className="rental-showcase-grid">
+                    {services.map(service => (
+                        <article className="rental-service-card" key={service.path}>
+                            <div className="rental-service-top">
+                                <span className="rental-service-number">{service.number}</span>
+                                <img src={`${process.env.PUBLIC_URL}/img/${service.image}`} alt="" loading="lazy" />
                             </div>
-                        </div>
-                    </div>
-
-                    <div className="col-md-4 col-12 powerDiv">
-                        <div className="card AvailabilityCard">
-                            <img src={`${process.env.PUBLIC_URL}/img/power.png`} alt="Power System" className="availabilityLogo" />
-                            <div className="card-body">
-                                <h5 className="card-title text-center">Power Systems</h5>
-                                <p className="card-text text-center">Make use of our the available Power Systems with us...</p>
-                                <button onClick={() => { Navigate("/availability/powerSystem") }} className="btn btn-primary mx-auto">Check Availability</button>
+                            <div className="rental-service-content">
+                                <h3>{service.title}</h3>
+                                <p>{service.description}</p>
+                                <button type="button" onClick={() => navigate(`/availability/${service.path}`)}>
+                                    Check availability <span aria-hidden="true">↗</span>
+                                </button>
                             </div>
-                        </div>
-                    </div>
+                        </article>
+                    ))}
                 </div>
             </div>
-
         </section>
     );
 }
