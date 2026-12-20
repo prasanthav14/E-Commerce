@@ -26,7 +26,7 @@ function RentalInfo() {
                         <article className="rental-service-card" key={service.path}>
                             <div className="rental-service-top">
                                 <span className="rental-service-number">{service.number}</span>
-                                <img src={`${process.env.PUBLIC_URL}/img/${service.image}`} alt="" loading="lazy" />
+                                <img src={`/img/${service.image}`} alt="" loading="lazy" />
                             </div>
                             <div className="rental-service-content">
                                 <h3>{service.title}</h3>

@@ -15,7 +15,7 @@ function BookingInfo() {
                         <button type="button" className="home-button home-button-primary" onClick={() => navigate('/booking')}>Start a booking <span aria-hidden="true">→</span></button>
                     </div>
                     <div className="home-booking-visual">
-                        <img src={`${process.env.PUBLIC_URL}/img/booking_cover.jpg`} alt="" loading="lazy" />
+                        <img src="/img/booking_cover.jpg" alt="" loading="lazy" />
                     </div>
                 </div>
             </div>

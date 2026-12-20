@@ -12,12 +12,13 @@ import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import Loader from "../../loader/loader.js";
 import { userStore } from '../../../zustand/store';
 
+const defaultImageUrl = '/assets/default-item.svg';
 
 function AddItem() {
 
     const loginState = userStore(state => state.user.loginState);
 
-    const [fields, setFields] = useState({ ModelName: "", SubCategory: "", Brand: "", Breif: "", Power: "", Price: "", ImageUrl: `${process.env.REACT_APP_DEFAULT_IMG_URL}` });
+    const [fields, setFields] = useState({ ModelName: "", SubCategory: "", Brand: "", Breif: "", Power: "", Price: "", ImageUrl: defaultImageUrl });
     const [check, setCheck] = useState({ onStage: true, OpenStage: false, PaSystem: true, Illuminary: false, PowerSystem: false })
 
     //file upload
@@ -118,7 +119,7 @@ function AddItem() {
                     // console.log("data transfer success");
 
                     toast.success(`New item added successfully`);
-                    setFields({ ModelName: "", SubCategory: "", Brand: "", Breif: "", Power: "", Price: "", ImageUrl: `${process.env.REACT_APP_DEFAULT_IMG_URL}` });
+                    setFields({ ModelName: "", SubCategory: "", Brand: "", Breif: "", Power: "", Price: "", ImageUrl: defaultImageUrl });
                     setCheck({ onStage: true, OpenStage: false, PaSystem: true, Illuminary: false, PowerSystem: false });
                     setIsuploaded(false);
                     setimageData("");

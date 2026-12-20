@@ -81,7 +81,7 @@ function Head() {
         <header className="site-header">
             <nav className="container site-header-inner" aria-label="Main navigation">
                 <Link to="/" className="site-logo" aria-label="AV Event Solutions home">
-                    <img src={`${process.env.PUBLIC_URL}/img/avlogoed.png`} alt="" />
+                    <img src="/img/avlogoed.png" alt="" />
                 </Link>
                 <button type="button" className="site-menu-toggle" aria-label="Toggle navigation" aria-controls="site-navigation" aria-expanded={menuOpen} onClick={() => setMenuOpen(open => !open)}>
                     <span></span><span></span><span></span>

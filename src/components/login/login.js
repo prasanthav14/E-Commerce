@@ -22,7 +22,7 @@ function Login() {
                     <p className="sign-in-eyebrow">AV Event Solutions</p>
                     <h2 id="sign-in-heading">Sign in</h2>
                     <p>Continue with your Google account to get started.</p>
-                    {process.env.REACT_APP_LOGIN_IMG_URL && <img src={process.env.REACT_APP_LOGIN_IMG_URL} alt="" />}
+                    <img src="/assets/login-illustration.svg" alt="" />
                     <button type="button" onClick={handleGoogleLogin}>Sign in with Google</button>
                 </section>
             </div>

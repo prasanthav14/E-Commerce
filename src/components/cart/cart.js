@@ -155,7 +155,7 @@ function Cart() {
                         "currency": resp.data.currency,
                         "name": "AV Event Solutions",
                         "description": "Payment agianst item rental",
-                        "image": `${process.env.PUBLIC_URL}/img/avlogoed.png`,
+                        "image": "/img/avlogoed.png",
                         "order_id": resp.data.id, //This is a sample Order ID. Pass the `id` obtained in the response of Step 1
                         "prefill": {
                             "name": userData.name,

@@ -2,21 +2,15 @@ import { defineConfig, loadEnv, transformWithEsbuild } from "vite";
 import react from "@vitejs/plugin-react";
 
 export default defineConfig(({ mode, command }) => {
-  const env = loadEnv(mode, process.cwd(), ["REACT_APP_", "PUBLIC_URL", "PORT"]);
-  const publicUrl = (env.PUBLIC_URL || "").replace(/\/$/, "");
-  const port = env.PORT === undefined ? 3000 : Number(env.PORT);
-  if (!Number.isInteger(port) || port < 1 || port > 65535) {
-    throw new Error("PORT must be an integer between 1 and 65535");
-  }
+  const env = loadEnv(mode, process.cwd(), "REACT_APP_");
   const clientEnv = Object.fromEntries(
     Object.entries(env).filter(([key]) => key.startsWith("REACT_APP_"))
   );
 
   return {
-    base: publicUrl ? `${publicUrl}/` : "/",
     define: {
       "process.env": JSON.stringify({
-        ...clientEnv, PUBLIC_URL: publicUrl, NODE_ENV: command === "build" ? "production" : "development"
+        ...clientEnv, NODE_ENV: command === "build" ? "production" : "development"
       })
     },
     plugins: [
@@ -31,7 +25,7 @@ export default defineConfig(({ mode, command }) => {
       react()
     ],
     optimizeDeps: { esbuildOptions: { loader: { ".js": "jsx" } } },
-    server: { port, strictPort: true },
+    server: { port: 3000, strictPort: true },
     build: { outDir: "build" }
   };
 });

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" role="img" aria-label="Event equipment image placeholder">
+  <rect width="640" height="640" fill="#f1f3f5"/>
+  <path d="M398 216 301 486h245L449 216Z" fill="#ffe8a3" opacity=".65"/>
+  <path d="M373 153h101l-12 66h-77Z" fill="#6c757d" stroke="#495057" stroke-width="10" stroke-linejoin="round"/>
+  <path d="M394 153v-27h59v27M383 219h81" fill="none" stroke="#495057" stroke-width="10" stroke-linecap="round"/>
+  <ellipse cx="320" cy="501" rx="205" ry="19" fill="#dee2e6"/>
+  <rect x="176" y="214" width="104" height="171" rx="52" fill="#6c757d" stroke="#495057" stroke-width="10"/>
+  <path d="M176 271h104M190 241h76M189 298h78" fill="none" stroke="#adb5bd" stroke-width="8" stroke-linecap="round"/>
+  <path d="M148 320a80 80 0 0 0 160 0M228 400v88m-52 0h104" fill="none" stroke="#495057" stroke-width="12" stroke-linecap="round"/>
+</svg>
