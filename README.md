@@ -19,19 +19,20 @@ root and configure the host to serve `index.html` for client-side routes.
 Firebase Hosting serves the frontend only. Deploy the backend separately over
 HTTPS and set `REACT_APP_SERVER_URL` to its public URL before building. Configure
 the backend's `CLIENT_URL`, CORS, authentication callbacks, and cookie settings
-for the Firebase Hosting origin. Firebase Storage and payment features also need
-their corresponding `REACT_APP_` settings. Never put secrets in these variables.
+for the Firebase Hosting origin. Payment features need their corresponding
+`REACT_APP_` settings. Product images use the backend's Supabase Storage setup;
+never put Supabase secrets in frontend variables.
+The Hosting configuration targets `av-event-solutions.web.app` in the
+`e-commerce-app-352909` Firebase project.
 
-1. Create a Firebase project and register a web app in the
-   [Firebase console](https://console.firebase.google.com/).
-2. Set the required `REACT_APP_` variables in `.env`, including the Firebase
-   web app configuration and your production backend URL.
-3. Install the [Firebase CLI](https://firebase.google.com/docs/cli), then run:
+1. Set the required `REACT_APP_` variables in `.env`, including your production
+   backend URL.
+2. Install the [Firebase CLI](https://firebase.google.com/docs/cli), then run:
 
    ```sh
    firebase login
    npm run build
-   firebase deploy --only hosting --project YOUR_FIREBASE_PROJECT_ID
+   firebase deploy --only hosting --project e-commerce-app-352909
    ```
 
 The CLI displays the hosting URL after deployment. Add that origin to the
