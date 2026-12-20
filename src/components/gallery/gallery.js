@@ -27,37 +27,37 @@ function Gallery() {
                     </div>
                     <div className="carousel-inner">
                         <div className="carousel-item active" data-bs-interval="2500">
-                            <img className="d-block w-100" src={`${process.env.PUBLIC_URL}/img/ph1.jpg`} alt="First slide" />
+                            <img className="d-block w-100" src="/img/ph1.jpg" alt="First slide" />
                         </div>
                         <div className="carousel-item" data-bs-interval="2500">
-                            <img className="d-block w-100" src={`${process.env.PUBLIC_URL}/img/ph2.jpg`} alt="Second slide" />
+                            <img className="d-block w-100" src="/img/ph2.jpg" alt="Second slide" />
                         </div>
                         <div className="carousel-item">
-                            <img className="d-block w-100" src={`${process.env.PUBLIC_URL}/img/ph3.png`} alt="Third slide" />
+                            <img className="d-block w-100" src="/img/ph3.png" alt="Third slide" />
                         </div>
                         <div className="carousel-item">
-                            <img className="d-block w-100" src={`${process.env.PUBLIC_URL}/img/ph4.jpg`} alt="Forth slide" />
+                            <img className="d-block w-100" src="/img/ph4.jpg" alt="Forth slide" />
                         </div>
                         <div className="carousel-item">
-                            <img className="d-block w-100" src={`${process.env.PUBLIC_URL}/img/ph5.png`} alt="fifth slide" />
+                            <img className="d-block w-100" src="/img/ph5.png" alt="fifth slide" />
                         </div>
                         <div className="carousel-item">
-                            <img className="d-block w-100" src={`${process.env.PUBLIC_URL}/img/ph6.jpg`} alt="sixth slide" />
+                            <img className="d-block w-100" src="/img/ph6.jpg" alt="sixth slide" />
                         </div>
                         <div className="carousel-item">
-                            <img className="d-block w-100" src={`${process.env.PUBLIC_URL}/img/ph7.jpg`} alt="seventh slide" />
+                            <img className="d-block w-100" src="/img/ph7.jpg" alt="seventh slide" />
                         </div>
                         <div className="carousel-item">
-                            <img className="d-block w-100" src={`${process.env.PUBLIC_URL}/img/ph8.png`} alt="eighth slide" />
+                            <img className="d-block w-100" src="/img/ph8.png" alt="eighth slide" />
                         </div>
                         <div className="carousel-item">
-                            <img className="d-block w-100" src={`${process.env.PUBLIC_URL}/img/ph9.png`} alt="nineth slide" />
+                            <img className="d-block w-100" src="/img/ph9.png" alt="nineth slide" />
                         </div>
                         <div className="carousel-item">
-                            <img className="d-block w-100" src={`${process.env.PUBLIC_URL}/img/ph10.jpg`} alt="tenth slide" />
+                            <img className="d-block w-100" src="/img/ph10.jpg" alt="tenth slide" />
                         </div>
                         <div className="carousel-item">
-                            <img className="d-block w-100" src={`${process.env.PUBLIC_URL}/img/ph11.jpg`} alt="eleventh slide" />
+                            <img className="d-block w-100" src="/img/ph11.jpg" alt="eleventh slide" />
                         </div>
 
                     </div>

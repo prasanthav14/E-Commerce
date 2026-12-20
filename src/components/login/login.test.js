@@ -13,3 +13,8 @@ test('marks an initiated Google sign-in before redirecting', () => {
     open.mockRestore();
     sessionStorage.clear();
 });
+
+test('shows the bundled login illustration', () => {
+    const { container } = render(<Login />);
+    expect(container.querySelector('img').getAttribute('src')).toBe('/assets/login-illustration.svg');
+});

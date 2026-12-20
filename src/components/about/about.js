@@ -18,7 +18,7 @@ function About() {
                 </div>
                 <div className="about-grid">
                     <article className="about-card">
-                        <div className="about-card-image"><img src={`${process.env.PUBLIC_URL}/img/vision.png`} alt="" /></div>
+                        <div className="about-card-image"><img src="/img/vision.png" alt="" /></div>
                         <div className="about-card-body">
                             <p className="about-card-number">01</p>
                             <h3>Vision</h3>
@@ -26,7 +26,7 @@ function About() {
                         </div>
                     </article>
                     <article className="about-card">
-                        <div className="about-card-image"><img src={`${process.env.PUBLIC_URL}/img/mission.png`} alt="" /></div>
+                        <div className="about-card-image"><img src="/img/mission.png" alt="" /></div>
                         <div className="about-card-body">
                             <p className="about-card-number">02</p>
                             <h3>Mission</h3>
@@ -34,7 +34,7 @@ function About() {
                         </div>
                     </article>
                     <article className="about-card">
-                        <div className="about-card-image"><img src={`${process.env.PUBLIC_URL}/img/value.png`} alt="" /></div>
+                        <div className="about-card-image"><img src="/img/value.png" alt="" /></div>
                         <div className="about-card-body">
                             <p className="about-card-number">03</p>
                             <h3>Values</h3>

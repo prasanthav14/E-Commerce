@@ -6,7 +6,7 @@ function Welcome() {
 
     return (
         <section className="home-hero">
-            <img className="home-hero-image" src={`${process.env.PUBLIC_URL}/img/cover.jpg`} alt="" />
+            <img className="home-hero-image" src="/img/cover.jpg" alt="" />
             <div className="home-hero-shade" />
             <div className="container home-hero-content">
                 <p className="home-eyebrow">Sound. Light. Events.</p>
