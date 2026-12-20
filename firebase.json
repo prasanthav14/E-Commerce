@@ -1,5 +1,6 @@
 {
   "hosting": {
+    "site": "av-event-solutions",
     "public": "build",
     "ignore": [
       "firebase.json",

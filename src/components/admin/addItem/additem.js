@@ -7,8 +7,6 @@ import { toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 
 import axios from 'axios';
-import storage from "../../../firebaseconfig.js";
-import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import Loader from "../../loader/loader.js";
 import { userStore } from '../../../zustand/store';
 
@@ -69,34 +67,24 @@ function AddItem() {
     async function handleUpload() {
         if (imageData) {
             setIsLoading(true);
-            let storageRef;
-            if (check.PaSystem)
-                storageRef = ref(storage, `PaSystem/${fields.SubCategory}/${fields.Brand}_${fields.ModelName}`);
-            else if (check.Illuminary)
-                storageRef = ref(storage, `Illuminary/${fields.SubCategory}/${fields.Brand}_${fields.ModelName}`);
-            else if (check.PowerSystem)
-                storageRef = ref(storage, `PowerSystem/${fields.SubCategory}/${fields.Brand}_${fields.ModelName}`);
-            else {
-                storageRef = ref(storage, `unCatagorized/${fields.SubCategory}/${fields.Brand}_${fields.ModelName}`);
-            }
-
-            await uploadBytes(storageRef, imageData)
-                .then(async (snapshot) => {
-
-                    await getDownloadURL(ref(storage, `gs://${snapshot.ref.bucket}/${snapshot.ref.fullPath}`))
-                        .then(url => {
-                            setFields(prev => ({ ...prev, ImageUrl: url }));
-                            setIsLoading(false);
-                            setIsuploaded(true);
-                            toast.success(`Image Uploaded Successfully`);
-                        })
-                })
-                .catch((error) => {
-                    console.log(error);
-                    setIsLoading(false);
-                    setIsuploaded(false);
-                    toast.error(`Error Uploading Image`);
+            try {
+                const response = await axios({
+                    method: 'post',
+                    url: `${process.env.REACT_APP_SERVER_URL}/item/image`,
+                    data: imageData,
+                    headers: { 'Content-Type': imageData.type },
+                    withCredentials: true
                 });
+                setFields(prev => ({ ...prev, ImageUrl: response.data.imageUrl }));
+                setIsuploaded(true);
+                toast.success('Image Uploaded Successfully');
+            } catch (error) {
+                console.error('Image upload failed:', error);
+                setIsuploaded(false);
+                toast.error(error.response?.data?.message || 'Error Uploading Image');
+            } finally {
+                setIsLoading(false);
+            }
         }
     }
 
@@ -222,10 +210,10 @@ function AddItem() {
                                         <input type="text" required name="Price" value={fields.Price} onChange={handleType} className="form-control" id="Price" placeholder="eg. 1000" />
                                     </div>
 
-                                    <label htmlFor="UploadImage">Upload image <small className='text-danger'>{` (Aspect Ratio must be 1:1, prefered Res. 640px)`}</small></label>
+                                    <label htmlFor="UploadImage">Upload image <small className='text-danger'> (JPEG, PNG or WebP; up to 5 MB; 1:1 aspect ratio preferred)</small></label>
                                     <div className="form-group mb-3 d-flex justify-content-between">
                                         <div className="col-lg-11 col-md-11 col-11" >
-                                            <input type="file" required name="UploadImage" onInput={(event) => { setimageData(...event.target.files) }} className="form-control " id="UploadImage" ref={clearRef} />
+                                            <input type="file" required disabled={isLoading} accept="image/jpeg,image/png,image/webp" name="UploadImage" onInput={(event) => { setimageData(event.target.files[0]); setIsuploaded(false); setFields(prev => ({ ...prev, ImageUrl: defaultImageUrl })); }} className="form-control " id="UploadImage" ref={clearRef} />
                                         </div>
 
                                         {isLoading &&
@@ -241,12 +229,12 @@ function AddItem() {
 
                                     <div className="form-group mb-4">
                                         <div className="">
-                                            <button disabled={imageData?false:true} onClick={handleUpload} type="button" className="btn btn-sm btn-primary">Upload</button>
+                                            <button disabled={!imageData || isLoading} onClick={handleUpload} type="button" className="btn btn-sm btn-primary">Upload</button>
                                         </div>
                                     </div>
 
                                     <div className="form-group mb-4">
-                                        <button type="submit" className="btn btn-primary">Add item</button>
+                                        <button disabled={isLoading || (imageData && !isUploaded)} type="submit" className="btn btn-primary">Add item</button>
                                     </div>
                                 </div>
                             </div>
